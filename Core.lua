@@ -1,5 +1,5 @@
 local _,ST=...
-ST.version="0.9.5"
+ST.version="@project-version@"
 ST.limits={campaigns=24,scenes=80,npcs=80,actors=40,recap=180,checks=60,encounters=30,modules=24,text=12000}
 function ST.safe(v) return not (issecretvalue and issecretvalue(v)) end
 function ST.trim(v)
