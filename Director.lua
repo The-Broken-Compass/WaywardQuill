@@ -264,7 +264,7 @@ function ST.buildAdvancedUI(U)
     run.controls.runListInfo=lab(run.right,"",472,-291,"GameFontHighlightSmall"); run.controls.runListInfo:SetWidth(142)
     run.new:SetText("Module"); run.new:SetScript("OnClick",function()
         local c=camp(); if not c or not U.allow() then return end
-        local opts={{id="",title="All campaign scenes"}} for _,r in ipairs(c.modules) do opts[#opts+1]=r end
+        local opts={{id="",title="Current chapter"}} for _,r in ipairs(c.modules) do opts[#opts+1]=r end
         choose(opts,nil,function(r) ST.setRunModule(c,r.id); select(c.activeScene,false); draw() end)
     end)
     -- Journal of private state changes and notes.
@@ -296,7 +296,7 @@ function ST.buildAdvancedUI(U)
     function ST.openPlayerTab(v) if playerTabs[v] then return setPlayerMode(v) end return false end
     for i,v in ipairs({"Quick play","Optional sheets","Handout inbox","Readiness"}) do
         local mode=v
-        playerTabs[v]=a(U.playerNav,v,(i-1)*182,0,174,function() ST.lastNavClick=mode; ST.openPlayerTab(mode) end)
+        playerTabs[v]=a(U.playerNav,v,(i-1)*144,0,140,function() ST.lastNavClick=mode; ST.openPlayerTab(mode) end)
     end
     local playerRecord=lab(player.right,"",15,-13,"GameFontHighlightSmall"); playerRecord:SetWidth(310)
     local playerRecords=a(player.right,"Saved notes",337,-10,205,function()
@@ -657,6 +657,7 @@ function ST.buildAdvancedUI(U)
     end)
     lab(tools.right,"Public, Retelling, Anonymous hooks only. No private notes or source trail.",15,-393,"GameFontHighlightSmall")
     lab(tools.right,"No automatic chat, transfer, or Campfire Tales database changes.",15,-419,"GameFontHighlightSmall")
+    ST.buildExtendedUI(U,tools)
     tools.new:Hide()
     local D={}
     function D.list(view,c)
@@ -697,10 +698,10 @@ function ST.buildAdvancedUI(U)
         timelineTitle:SetText(r and ("Session "..r.session.." | "..plain(r.category)) or "Private timeline"); txt(timelineText,r and r.text)
     end
     D.drawers["Run"]=function(c,p,r,list)
-        r=ST.find(list,selected()) or ST.find(list,c.activeScene) or list[1]
-            if r then if c.activeScene~=r.id then ST.activate(c,r.id); ST.timeline(c,"Scene",r.title) end select(r.id,false) end
+        r=ST.find(list,c.activeScene)
+            select(r and r.id or nil,false)
             runTitle:SetText(r and plain(r.title) or "No scenes. Prepare one first.")
-            moduleLabel:SetText("Adventure: "..plain(nameOf(c,"modules",c.activeModule)))
+            moduleLabel:SetText(plain(c.activeModule~="" and ("Module: "..ST.clean(nameOf(c,"modules",c.activeModule),43)) or ("Chapter: "..ST.clean((ST.chapter(c,c.activeChapter) or {}).title,43))))
             txt(runPublic,r and r.narration or "No scenes yet. Prepare > Scenes to add one, or load the tutorial from Campaigns."); txt(runNotes,r and r.notes or "Private notes appear here during the story.")
             goal:SetText(r and plain(ST.clean("Goal: "..r.goal.." | Reward: "..r.reward,145)) or "")
             for _,b in ipairs({"A","B"}) do local btn=b=="A" and ba or bb; local allowed=r and r["next"..b]~="" and ST.branchAllowed(c,r,b); btn:SetText(r and plain(b..": "..(r["label"..b]~="" and r["label"..b] or nameOf(c,"scenes",r["next"..b]))..(allowed and "" or " (locked / none)")) or b); U.enable(btn,allowed) end

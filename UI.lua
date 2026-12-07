@@ -101,7 +101,8 @@ local function scrollBox(parent,x,y,w,h,max,readOnly,clickNavigation)
     end
     local function pointer()
         if not GetCursorPosition then return end
-        local mouseX,mouseY=GetCursorPosition()
+        local mouseX,mouseY=ST.call(GetCursorPosition)
+        if type(mouseX)~="number" or type(mouseY)~="number" then return end
         local scale=s:GetEffectiveScale()
         local left,top=s:GetLeft(),s:GetTop()
         if not left or not top or not scale or scale<=0 then return end
@@ -198,7 +199,7 @@ local function scrollBox(parent,x,y,w,h,max,readOnly,clickNavigation)
                 heightMeasure:SetText(ST.plain(self:GetText()))
                 return heightMeasure:GetStringHeight()
             end)
-            if ok and type(measured)=="number" and measured>0 then estimated=math.max(estimated,measured+fontHeight*2+2*padY) end
+            if ok and ST.safe(measured) and type(measured)=="number" and measured>0 then estimated=math.max(estimated,measured+fontHeight*2+2*padY) end
         end
         self:SetHeight(math.max(h-14,estimated))
         updateHitRect()
@@ -316,8 +317,8 @@ titleDrag:SetFrameLevel(f:GetFrameLevel()+2); titleDrag:EnableMouse(true)
 titleDrag:RegisterForDrag("LeftButton")
 titleDrag:SetScript("OnDragStart",function() f:StartMoving() end)
 titleDrag:SetScript("OnDragStop",function() f:StopMovingOrSizing() end)
-label(f,"A STORYTELLER'S TOOLKIT   /   FOREVER   /   v"..ST.version,22,-39,"GameFontHighlightSmall",muted)
-local context=label(f,"No campaign selected",350,-16,"GameFontHighlightSmall",muted)
+label(f,"A STORYTELLER'S TOOLKIT   /   "..ST.edition:upper().."   /   v"..ST.version,22,-39,"GameFontHighlightSmall",muted)
+local context=label(f,"No campaign selected",350,-39,"GameFontHighlightSmall",muted)
 context:SetWidth(325)
 local close=button(f,"X",710,-14,30,function() f:Hide() end)
 local message=label(f,"Ready.",22,-678,"GameFontHighlightSmall",muted)
@@ -414,7 +415,16 @@ local function shell(name)
     for i=1,12 do
         local row=button(left,"",10,-51-(i-1)*34,224,function(self)
             if self.entry and allow() then
-                if view=="Campaigns" then cid=self.entry.id else selected=self.entry.id end
+                ST.sceneDraftChapter=nil
+                if view=="Campaigns" then cid=self.entry.id
+                elseif view=="Run" then
+                    local c=camp()
+                    if c.activeScene~=self.entry.id then
+                        local r,e=ST.activate(c,self.entry.id); if not r then inform(e); return end
+                        ST.timeline(c,"Scene",r.title)
+                    end
+                    selected=self.entry.id
+                else selected=self.entry.id end
                 formNew=false; ST.draw()
             end
         end)
@@ -429,7 +439,7 @@ local function shell(name)
     p.new=action(left,"+ New",135,-8,97,function()
         if not allow() then return end
         if view~="Campaigns" and view~="Player" and view~="Ready check" and view~="Character cards" and not camp() then inform("Create or select a campaign first.") return end
-        formNew=true selected=nil
+        formNew=true selected=nil; ST.sceneDraftChapter=nil
         ST.draw()
     end)
     if name=="Player" then
@@ -527,7 +537,7 @@ local function ask(text,fn)
     prompt:SetText(ST.plain(text)); confirmFn=fn; showModal(confirm)
 end
 discard=action(f,"Discard draft",805,-671,150,function()
-    if dirty then ask("Discard unsaved changes to this record?",function() ST.draw(); inform("Unsaved changes discarded.") end) end
+    if dirty then ask("Discard unsaved changes to this record?",function() ST.sceneDraftChapter=nil; ST.draw(); inform("Unsaved changes discarded.") end) end
 end)
 discard:Disable()
 
@@ -623,7 +633,7 @@ restoreBtn=action(transfer,"Restore as copy",166,-438,180,function()
         if not package then transferInfo:SetText(ST.plain(err)); inform(err); return end
         local destination=camp()
         if package.kind~="Campaign" and not destination then transferInfo:SetText("Select a destination campaign first."); return end
-        local summary=package.kind..": "..ST.clean(package.title,56).."\n"..#package.scenes.." scenes | "..#package.npcs.." cast | "..#package.checks.." dice checks | "..#package.encounters.." encounters | "..#package.modules.." modules"
+        local summary=package.kind..": "..ST.clean(package.title,56).."\n"..#package.scenes.." scenes | "..#package.npcs.." cast | "..#package.checks.." dice checks | "..#package.encounters.." encounters | "..#package.modules.." modules"..(package.chapters and (" | "..#package.chapters.." chapters") or "")
         local target=package.kind=="Campaign" and "Create a new campaign copy." or "Append to: "..ST.clean(destination.title,60).." (nothing replaced)."
         ask(summary.."\n"..target.."\nImport GM content?",function()
             local c,kind,id=ST.importPackage(input,destination)
@@ -707,7 +717,7 @@ local backupCampaign=action(cp.right,"Private backup",273,-468,145,function()
 end)
 action(cp.right,"Restore copy",427,-468,120,function()
     if not allow() then return end
-    showText("","Paste an entire STK3, STK2 or legacy STK1 campaign backup. Restore creates a separate campaign without overwriting records.",true)
+    showText("","Paste an entire STK4, STK3, STK2 or legacy STK1 campaign backup. Restore creates a separate campaign without overwriting records.",true)
 end)
 local trp=cycle(cp.right,{"TRP3 on","TRP3 off"},555,-468,118,function(v) ST.db.settings.trp3=v=="TRP3 on"; inform("TRP3 name integration "..(ST.db.settings.trp3 and "enabled." or "disabled.")) end)
 label(cp.right,"Local GM workspace. Players do not need the addon.",15,-505,"GameFontHighlightSmall",muted)
@@ -715,7 +725,7 @@ local runCampaign=action(cp.right,"Open Run dashboard",493,-499,180,function() S
 local campaignHelp=label(cp.right,"",15,-14,"GameFontHighlightSmall",muted); campaignHelp:SetWidth(470)
 action(cp.right,"Load tutorial",493,-8,180,function()
     if not allow() then return end
-    local c,err=ST.demo()
+    local c,err=ST.demo(nil,true)
     if not c then inform(err); return end
     cid=c.id; selected=nil; formNew=false; ST.draw(); inform("Tutorial campaign loaded. Open Scenes to begin.")
 end)
@@ -752,6 +762,11 @@ local function saveRecord(p,kind,extra)
     local data=raw(p); if extra then for k,v in pairs(extra) do data[k]=v end end
     local r,err=ST.upsert(c,kind,data,not formNew and selected or nil)
     if not r then inform(err); return end
+    if kind=="scene" and formNew and ST.sceneDraftChapter and ST.sceneDraftChapter.campaign==c.id then
+        local ok,e=ST.moveScenesToChapter(c,ST.sceneDraftChapter.id,{r.id})
+        if not ok then inform(e); ST.sceneDraftChapter=nil; selected=r.id; formNew=false; dirty=false; ST.draw(); return end
+    end
+    ST.sceneDraftChapter=nil
     selected=r.id formNew=false dirty=false; ST.draw(); inform(kind=="npc" and "NPC saved." or kind=="scene" and "Scene saved." or "Participant saved.")
 end
 local function removeRecord(kind)
@@ -1147,7 +1162,7 @@ do
     -- Allow window-close and tab changes to clear every library editor's focus.
     for _,s in pairs(sub) do for _,box in ipairs(s.fields) do lp.fields[#lp.fields+1]=box end end
     action(lp.right,"Import package",15,-501,200,function()
-        if allow() then showText("","Paste a full STK3 or STK2 module, encounter or campaign, or a legacy STK1 campaign. Preview before importing. GM content may contain secrets.", "package") end
+        if allow() then showText("","Paste a full STK4 campaign, STK3/STK2 module, encounter or campaign, or a legacy STK1 campaign. Preview before importing. GM content may contain secrets.", "package") end
     end)
     label(lp.right,"Import adds independent copies; never starts narration.",230,-506,"GameFontHighlightSmall",muted)
     function libraryUI.draw(c)
@@ -1177,6 +1192,12 @@ advanced=ST.buildAdvancedUI({
     showText=showText,prepare=prepare
 })
 
+ST.campaignUI=ST.buildCampaignUI({
+    frame=f, playerNav=playerNav, action=action, button=button, label=label, box=box, scrollBox=scrollBox, setBox=setBox, cycle=cycle,
+    camp=camp, view=function() return view end, allow=allow, enable=setEnabled, draw=function() ST.draw() end,
+    modal=modal, registerModal=function(m) modals[#modals+1]=m end, showModal=function(m) showModal(m) end,
+    ask=ask, choose=choose, inform=inform, showText=showText, switchCampaign=function(id,resume) return ST.switchCampaign(id,resume) end
+})
 local drawCache
 local function currentList()
     if drawCache and drawCache.view==view then return drawCache.list end
@@ -1198,7 +1219,8 @@ local function currentList()
 end
 local function short(t,n) return ST.plain(ST.clean(t,n)) end
 local function rowText(r)
-    if view=="Scenes" then return (camp().activeScene==r.id and "* " or "")..short(r.title,38)
+    if view=="Campaigns" then return short(r.title,23).." | "..short(r.playthroughName,15)
+    elseif view=="Scenes" then return (camp().activeScene==r.id and "* " or "")..short(r.title,38)
     elseif view=="Encounters" then return (camp().started and camp().turn==r.id and "> " or "")..r.initiative.."  "..short(r.title,20).."  "..r.hp.."/"..r.maxHP
     elseif view=="Recap" then return "S"..r.session.." "..(r.visibility=="Private" and "[GM] " or "[RP] ")..short(r.text:match("^[^\n]*") or r.text,25)
     else return ST.plain(advanced.row(view,r)) end
@@ -1224,9 +1246,13 @@ local function drawUI()
     if not ST.db then return end
     painting=true
     local c=camp()
-    if view~="Player" and not c and not formNew and #ST.db.campaigns>0 then cid=ST.db.campaigns[1].id; c=camp() end
+    if view~="Player" and not c and not formNew and #ST.db.campaigns>0 then cid=(ST.campaign(ST.db.settings.lastGMCampaign) or ST.db.campaigns[1]).id; c=camp() end
     if view~="Campaigns" and view~="Dice" and view~="Player" and view~="Ready check" and view~="Character cards" and not c then view="Campaigns"; formNew=true end
+    if c and view~="Player" then
+        ST.reconcileChapters(c); ST.db.settings.lastGMCampaign=c.id
+    end
     layoutRole()
+    ST.campaignUI.layout(c,view=="Player")
     for _,key in ipairs(views) do
         local p=pages[key]; local t=tabs[key]
         if key==view then p:Show(); if t then t:LockHighlight() end
@@ -1240,12 +1266,12 @@ local function drawUI()
         if view=="Player" then w:Hide()
         else w:Show(); if name==groupFor[view] then w:LockHighlight() else w:UnlockHighlight() end end
     end
-    context:SetText(view=="Player" and "PLAYER WORKSPACE | no campaign required" or view=="Campaigns" and formNew and "NEW CAMPAIGN DRAFT" or c and ("CAMPAIGN: "..short(c.title,45).."  |  SESSION "..c.session) or "NO CAMPAIGN SELECTED")
+    context:SetText(view=="Player" and "PLAYER WORKSPACE | no campaign required" or view=="Campaigns" and formNew and "NEW CAMPAIGN DRAFT" or c and ((short(c.title,25)).." / "..short(c.playthroughName,15).." / Ch "..(select(2,ST.chapter(c,c.activeChapter)) or 1)) or "NO CAMPAIGN SELECTED")
     local p=pages[view]; p.heading:SetText(names[view] or view:upper())
     if view=="Campaigns" then
         if not c then formNew=true end
         fill(cp,not formNew and c or nil)
-        campaignHelp:SetText(not formNew and c and "Your campaign is ready. Prepare scenes or open Run." or "First adventure? Load the tutorial or enter a campaign name.")
+        campaignHelp:SetText(not formNew and c and "Use Adventures to switch groups; Chapters to organize scenes." or "First adventure? Load the tutorial or enter a campaign name.")
         setEnabled(deleteCampaign,c~=nil and not formNew); setEnabled(backupCampaign,c~=nil and not formNew); setEnabled(runCampaign,c~=nil and not formNew)
         trp:SetValue(ST.db.settings.trp3 and "TRP3 on" or "TRP3 off")
     elseif view=="Scenes" then
@@ -1253,7 +1279,8 @@ local function drawUI()
         if r then selected=r.id else selected=nil formNew=true end
         fill(sp,r); branchA=r and r.nextA or ""; branchB=r and r.nextB or ""; branchText()
         local a=ST.record(c,"scene",c.activeScene)
-        activeInfo:SetText(a and ("ACTIVE: "..short(a.title,47)) or "No active scene")
+        local target=formNew and ST.sceneDraftChapter and ST.sceneDraftChapter.campaign==c.id and ST.chapter(c,ST.sceneDraftChapter.id)
+        activeInfo:SetText(target and ("NEW SCENE IN: "..short(target.title,42)) or a and ("ACTIVE: "..short(a.title,47)) or "No active scene")
     elseif view=="Cast" then
         local r=not formNew and (ST.record(c,"npc",selected) or c.npcs[1])
         if r then selected=r.id else selected=nil formNew=true end
@@ -1310,13 +1337,37 @@ function ST.navigate(name,id,restoreNew)
     elseif name~="Player" and view=="Player" then
         playerLast={id=selected,new=formNew}
     end
+    ST.sceneDraftChapter=nil
     view=name; selected=id or (name=="Run" and camp() and camp().activeScene or nil); formNew=restoreNew==true; ST.draw()
+    return true
+end
+function ST.newChapterScene(id)
+    local c=camp()
+    if view=="Player" or not c or not ST.chapter(c,id) or not allow() then return false end
+    if ST.navigate("Scenes",nil,true) then
+        ST.sceneDraftChapter={campaign=c.id,id=id}; ST.draw()
+        inform("New scene will be saved in the selected chapter."); return true
+    end
+    return false
+end
+function ST.switchCampaign(id,resume)
+    if view=="Player" or not allow() then return false end
+    local c=ST.campaign(id)
+    if not c then inform("Adventure no longer exists."); return false end
+    if resume then
+        local r,e=ST.resumePlaythrough(c)
+        if not r then inform(e); return false end
+    end
+    cid=c.id; selected=nil; formNew=false; offsets={}; ST.sceneDraftChapter=nil
+    if resume then view="Run"; selected=c.activeScene end
+    ST.draw()
+    inform((resume and "Resumed: " or "Selected: ")..c.title.." | "..c.playthroughName)
     return true
 end
 function ST.openGM()
     if view~="Player" then return end
     if not allow() then return end
-    if not camp() and #ST.db.campaigns>0 then cid=ST.db.campaigns[1].id end
+    if not camp() and #ST.db.campaigns>0 then cid=(ST.campaign(ST.db.settings.lastGMCampaign) or ST.db.campaigns[1]).id end
     local last=gmLast
     if last and (camp() or last.view=="Campaigns" or last.view=="Dice" or last.view=="Ready check" or last.view=="Character cards") then
         ST.navigate(last.view,last.id,last.new)
@@ -1357,8 +1408,20 @@ SLASH_STORYTELLERSTOOLKIT3="/waywardquill"
 SLASH_STORYTELLERSTOOLKIT4="/quill"
 SlashCmdList.STORYTELLERSTOOLKIT=function(msg)
     msg=ST.trim(msg):lower()
-    if msg=="help" then ST.print("Use /quill to open Player by default. /quill gm opens GM tools. Player tabs: /quill quick, /quill sheets, /quill handouts, /quill readiness. /quill dice, /quill ready and /quill status also work."); return end
+    local minimapAction=msg:match("^minimap%s+(.+)$")
+    if (msg=="minimap" or minimapAction) and ST.minimapCommand then
+        if not ST.db then ST.init(); ST.draw() end
+        ST.minimapCommand(minimapAction or "show"); return
+    end
+    if msg=="help" then ST.print("Use /quill to open Player by default. /quill gm opens GM tools. Player tabs: /quill quick, /quill sheets, /quill handouts, /quill readiness. /quill adventures, /quill myadventures, /quill dice, /quill ready, /quill status and /quill minimap show/hide/reset also work."); return end
     if msg=="status" then ST.print(ST.uiStatus()); return end
+    if msg=="adventures" or msg=="myadventures" then
+        if not ST.db then ST.init(); ST.draw() end
+        if msg=="adventures" then ST.openGM() else ST.navigate("Player") end
+        if not f:IsShown() then ST.toggle() end
+        if msg=="adventures" then ST.campaignUI.open() else ST.campaignUI.personal() end
+        return
+    end
     if msg=="quick" or msg=="sheets" or msg=="handouts" or msg=="readiness" then
         if not ST.db then ST.init(); ST.draw() end
         local modes={quick="Quick play",sheets="Optional sheets",handouts="Handout inbox",readiness="Readiness"}
@@ -1372,6 +1435,6 @@ end
 local init=CreateFrame("Frame")
 init:RegisterEvent("ADDON_LOADED")
 init:SetScript("OnEvent",function(self,event,addon)
-    if addon=="StorytellersToolkit" then ST.init(); ST.draw(); ST.print("Ready. Type /quill to open Player, or /quill gm for GM tools.") end
+    if addon=="StorytellersToolkit" then ST.init(); ST.draw(); if ST.RefreshMinimap then ST.RefreshMinimap() end; ST.print("Ready. Type /quill to open Player, or /quill gm for GM tools.") end
 end)
 ST.frame=f

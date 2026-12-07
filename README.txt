@@ -1,11 +1,14 @@
-THE WAYWARD QUILL | v0.9.5 | FOREVER ALPHA
+THE WAYWARD QUILL | v@project-version@ | ALPHA
 A STORYTELLER'S TOOLKIT | THE BROKEN COMPASS COLLECTION
 
 Not every road is charted. Not every story is written.
 Prepare the world. Tell the story. Let the players decide.
 
 A standalone, local-first roleplaying toolkit for World of Warcraft:
-Forever (interface 16001). Total RP 3 and Campfire Tales are optional.
+Forever (interface 16001 / 1.60.1) and Retail (interface 120107 / 12.1.7).
+One download serves both: each client loads its own edition's TOC. Total RP 3 and Campfire Tales
+are optional. Total RP 3: Extended and its creation tools are optional
+for the Extended quest workshop. Use addon releases made for your client.
 Neither version of Campfire Tales is modified. Only the storyteller
 needs Quill; other players can participate through normal game chat.
 Players with Quill have a standalone optional Player workspace.
@@ -13,33 +16,61 @@ No dice, character sheet, initiative, combat or shared ruleset is required.
 
 INSTALL & UPGRADE
 1. Close WoW and back up your addon and WTF folder if upgrading.
-2. Extract the ZIP into World of Warcraft\_forever_\Interface\AddOns\.
-   The result should be StorytellersToolkit\StorytellersToolkit.toc.
+2. Extract the ZIP into World of Warcraft\_forever_\Interface\AddOns\
+   (Forever) or World of Warcraft\_retail_\Interface\AddOns\ (Retail).
+   The result should be StorytellersToolkit\StorytellersToolkit_Camelot.toc
+   and StorytellersToolkit\StorytellersToolkit_Mainline.toc. Delete any
+   older StorytellersToolkit\StorytellersToolkit.toc left from 0.10 or earlier.
 3. Enable The Wayward Quill at character selection and log in.
 4. /quill or /waywardquill opens the compact Player workspace on a
    fresh login/reload. No setup is required. Click GM tools to expand.
    /quill player returns to Player; /quill gm opens GM tools.
    /quill dice opens GM Dice, /quill ready opens the GM Ready Check.
    /quill quick, /quill sheets, /quill handouts and /quill readiness
-   open the corresponding Player tabs directly. /quill status reports
+   open the corresponding Player tabs directly. /quill adventures
+   opens the GM adventure hub; /quill myadventures opens personal
+   bookmarks in Player. /quill status reports
    the current page, draft flag, dialog and last navigation click.
    /quill help lists commands. /stk and /storyteller still work.
+   The gold quill minimap icon opens/closes Quill; right-click it for
+   GM tools. Drag it to move. /quill minimap reset restores it.
 5. Storyteller: GM tools > Prepare > Campaigns > Load tutorial.
    Player: stay in Quick play, or click any optional Player tab.
 
 Overwrite the existing StorytellersToolkit folder, not WTF. The saved
 variable StorytellersToolkitDB and legacy slash commands are preserved.
 Existing campaigns remain intact when advanced collections are added.
-STK1 and STK2 can still be imported. New exports use STK3; old addon
-versions cannot read STK3. Back up before downgrading.
+STK1, STK2 and STK3 can still be imported. New PRIVATE campaign backups
+use STK4, preserving chapters and group checkpoints. Reusable module and
+encounter exports remain STK3. Older Quill versions cannot read STK4.
+Back up the entire WTF folder before downgrading.
+Retail and Forever have separate addon installations and saved data.
+Use STK4 campaigns, STK3 modules/encounters, WQS1, WQB1 and WQH1 to
+move supported records between the paired 0.10 releases; imports create
+independent copies. STK4 requires Quill 0.10 or newer in either edition.
+Do not merge WTF folders between clients.
+
+MINIMAP LAUNCHER
+- Left-click: open/close Quill; the first opening defaults to Player.
+- Right-click: open GM tools (unsaved draft/dialog protection applies).
+- Hover: show controls. Left-drag: move along the minimap edge.
+- /quill minimap show (or /quill minimap): restore visibility.
+- /quill minimap hide: hide the icon without closing Quill.
+- /quill minimap reset: show and move to the default lower-right edge.
+Visibility and position are saved in the existing addon settings
+(account-wide). If an icon organizer collects minimap buttons, check it
+if the launcher is not visible. No other addon is required.
 
 WORKSPACES
-PLAYER (default): Quick play, Optional sheets, Handout inbox, Readiness.
-All four tabs are directly accessible. The compact Player screen is
-760 x 680 logical UI units. It does not show campaigns or GM records.
+PLAYER (default): Quick play, Optional sheets, Handout inbox, Readiness,
+and My adventures (local bookmark dialog). All are directly accessible. The compact Player screen is
+760 x 680 logical UI units. It does not show GM campaigns or records. Personal adventure bookmarks
+are separate from the GM data and manually maintained.
 Click a Saved notes/sheets/handouts button to open the paged picker.
 + New creates a blank local note or sheet. Only a sheet name is required.
 GM TOOLS (expanded): 980 x 720 logical UI units.
+Header: Adventures (search/switch), Chapters (organize/preview), Resume
+(return to exact current scene), and campaign/group/chapter context.
 PREPARE: Campaigns, Scenes, Cast, Encounters, Scene setup, Cues.
 STORYTELLER: Run, Dice, Ready check, Character cards.
 LIBRARY: Packages, Rulesets, Check setup, Handouts, Tools.
@@ -80,6 +111,116 @@ WHAT'S NEW
        and navigation frame levels, title-only dragging, genuine-user
        draft tracking, dialog mouse-capture recovery, slash shortcuts
        and a diagnostic status command.
+0.9.5.1: Forever minimap launcher hotfix. Bundled Quill texture, click shortcuts,
+       saved drag position, show/hide/reset, late minimap loading,
+       existing Player-first navigation and draft safety unchanged.
+0.9.6 (first developed on Retail): Optional Extended quest workshop. Native Quick
+       Object Import for simple items, readable documents, and quest
+       drafts. Optional manual linear progression. Creator previews,
+       safe capability checks, new sample quest and tutorial. Still alpha.
+0.10.0 (first developed on Retail): Adventure hub, persistent last GM playthrough, ordered
+       chapters, chapter checkpoints, separate independent fresh runs,
+       pause/complete/archive status, local Player adventure bookmarks,
+       STK4 private backups, migration and optional three-chapter tutorial.
+0.10.0 parity: Forever 0.10.0-forever.1 and Retail 0.10.0-retail.2
+       share the campaign model, UI, native Extended workshop and package
+       formats. Edition-specific metadata and chat/API handling retained.
+       Both clients require live testing; no new mandatory dependency.
+
+====================================================================
+CAMPAIGN HUB AND CHAPTERS | 0.10
+====================================================================
+Campaign = the story. A playthrough is a specific group's copy of the
+story. A chapter groups scenes in order; a module is reusable GM
+content and can include scenes from multiple chapters. A session is a
+meeting, independent of chapters. Quill does not impose dice/combat.
+
+FIRST FIVE MINUTES (GM)
+1. /quill gm > Prepare > Campaigns > Load tutorial. This creates a
+   fresh three-chapter Lantern Road tutorial, never overwrites one.
+   Existing campaigns receive a single Chapter 1 containing their
+   existing scenes, preserving IDs, active scene and all progress.
+2. Click Adventures (top bar). Search title or group and filter by
+   status; the currently selected playthrough is highlighted.
+   Rename group to Wayfarers. Choose Resume adventure.
+3. In Run, read Scene 1 (The Missing Courier). Follow A to Tracks
+   in the Mud. This belongs to Chapter II, Footprints in the Fog.
+   The chapter and scene checkpoint update with the branch.
+4. Click Chapters. Select Chapter I, The Missing Courier. Preview
+   only, so your group is still in Chapter II. Resume chapter and
+   Confirm to switch to its saved scene. Return to Chapter II and
+   Resume chapter to return to the previous exact checkpoint.
+5. Chapter status lets you mark it Completed, Paused, etc. This is
+   intentional, not forced on traversing a branch. No progress is
+   erased. The GM can revisit, skip or choose an unexpected branch.
+
+MULTIPLE GROUPS
+6. Adventures > Fresh playthrough. Enter a second group name, e.g.
+   Night Watch > Save. Quill creates a separate local campaign record
+   with independent IDs, same authored story, chapters and modules.
+   Reset: active scene (first chapter), session/round, actor roster,
+   turn, flags/objectives/clues to their initial values, chapter
+   checkpoints/status and recap/timeline. Prepared GM notes, scripts,
+   encounter templates and rules remain; load a fresh encounter roster
+   from its template when appropriate. Review any names typed into
+   authored scripts/notes manually. This is not a publish-to-player tool.
+7. Resume adventure for Night Watch and choose a different route.
+   Switch adventure back to Wayfarers; no bookmark, state, history or
+   encounter is changed merely by switching. Resume returns to the
+   saved scene. The last GM campaign selection survives /reload.
+8. Adventures > Change status > Paused, Completed or Archived to track
+   progress. Filter by status to find a group. Completed/Archived
+   playthroughs must be reopened with Change status before Resume.
+   Status does not delete records. Switching remains available.
+   Chapters and scenes can be edited by the GM even while paused.
+
+AUTHORING CHAPTERS
+- Chapters > Rename chapter edits the heading. New chapter creates
+  an empty chapter at the end. Move earlier/later reorders headings
+  without moving the active scene. Each scene belongs to exactly one
+  chapter; module membership is separate.
+- Select a chapter > New scene here opens the regular Scene editor.
+  Save scene adds it to the selected chapter, not the active one.
+  The ordinary + New in Prepare > Scenes adds to the active chapter.
+- Move scenes here lists scenes in other chapters. Select the scenes,
+  then Move selected scenes. The story records and links stay intact.
+  Moving the active scene changes its chapter association, not its ID.
+  Removing a chapter requires confirmation and moves its scenes to a
+  neighboring chapter. At least one chapter remains.
+- Run shows the current chapter by default. Module > choose a saved
+  module shows its dependency closure, potentially across chapters.
+  Module > Current chapter returns to the chapter view. Resume chapter
+  also exits module filtering. Branches can cross chapter boundaries.
+- Resume changes the active bookmark; browsing in the hub or organizer
+  does not. A running fictional encounter is not reset when switching
+  chapters. End it yourself if that suits the story.
+- Unsaved GM/Player drafts block header and workspace navigation.
+  Save or discard first. Dialog edits require explicit Save.
+
+PLAYER | MY ADVENTURES
+/quill myadventures (or Player > My adventures) opens a standalone
+personal list, with no GM campaign records. New bookmark > Adventure
+name, optional group, current chapter/scene, status and personal notes
+> Save bookmark. Select any bookmark and Edit / update chapter. Keep
+separate records for multiple groups. Closing/canceling an edit does
+not save. Bookmarks persist locally in SavedVariables, never exported
+in GM backups or shared automatically. Actual GM-authoritative public
+chapter updates, invites, player journals and sync are a later phase.
+No player addon is required to participate in a GM-run adventure.
+
+IMPORT AND BACKUP
+Adventures > Import / restore opens the validated package import flow.
+Private backup in Prepare > Campaigns now exports STK4 with chapter
+headings, assigned scene IDs, bookmarks, active chapter and group status.
+Restore creates an independent copy, retaining runtime history. It does
+not select or replace a previously saved group. Existing STK1/2/3 files
+remain accepted and migrate to Chapter 1. Module/encounter imports
+append content to the current chapter without changing active scene.
+For large campaigns beyond the 200,000-byte limit, back up SavedVariables
+while WoW is closed. Fresh playthrough also uses this validated size cap.
+Personal bookmarks are included only in the local WTF backup.
+A clean full-campaign publication format (not a private backup) is the
+next development milestone. Do not distribute private STK4 backups.
 
 ====================================================================
 STORYTELLER WALKTHROUGH: THE LANTERN ROAD
@@ -180,7 +321,7 @@ a different scene if the players take an unexpected route.
 
 8. Run the adventure
 Storyteller > Run. Click Module in the left column and choose The
-Lantern Road (or All campaign scenes). Choose scene 1. The left column
+Lantern Road (or Current chapter). Choose scene 1. The left column
 is scenes; the center shows narration, private notes, choices, goal
 and reward; the right shows linked cast/checks/encounters/objectives/
 clues/handouts/flags. Click Assets: [category] and choose a category from
@@ -389,8 +530,114 @@ a dice system.
    public recap or reusable module/encounter packages. It is not synced
    or written to the other player's profile.
 
-TRP3 Extended item, document and quest integration is reserved for a
-future module/campaign-specific update.
+The optional Extended quest workshop is described below.
+
+====================================================================
+TOTAL RP 3: EXTENDED QUEST WORKSHOP | EXPERIMENTAL ALPHA
+====================================================================
+Quill is your authoring and GM tool; Extended is the native item,
+document and quest runtime. Install Total RP 3, Total RP 3: Extended
+and Total RP 3: Extended tools only if you want native creation exports.
+The workshop works as a planning/preview tool without Extended installed.
+The native export recognizes schema 1062 (Extended 2.3.6) and 1063
+(2.3.7), uses the installed version's templates and codec, and refuses
+unknown builds. Extended 2.3.7 officially ships for Retail and Forever.
+Quill native import/Read/Interact still requires live validation on both.
+Enable TRP3 integration in Quill > Player > Readiness. No other Quill
+feature requires Extended; non-Extended players can still roleplay.
+
+OPEN: Select or create a campaign. GM tools > Library > Tools >
+Extended quest workshop. All previews and copying are explicit.
+
+1. RP ITEM: New roleplay item. Enter an item name and description; an
+   icon filename or numeric file ID is optional. Example: Broken Compass,
+   "A brass compass whose needle no longer turns.", inv_misc_compass_01.
+   Preview asset > Copy native import > Select all > Ctrl+C. This is an
+   ordinary RP item, not
+   a real game item, and has no automatic effects.
+2. DOCUMENT: New readable document, or Convert saved handout. Provide
+   name and public body. Long documents split into pages. The native
+   item has the Extended Read action opening its document. Quill handout
+   notes are excluded. Extend the native appearance manually as desired.
+3. IMPORT: In the TRP3 Extended objects database choose Quick object
+   import, paste the complete ! string using Ctrl+V, and press Import.
+   Review its confirmation and any security details in Extended. It is
+   a native string, NOT an STK3/STK4 Quill package. You may copy the fresh
+   string into a private text file. Do not paste it into public chat.
+   The native format includes the current game author ID. Each new export
+   allocates a fresh native root ID; importing the SAME string again can
+   replace that native root. Make a fresh export for an independent copy.
+   Quill never imports, changes, adds to inventory, activates, or shares
+   the object on your behalf.
+4. CAMPAIGN OR MODULE QUEST DRAFT: Choose Campaign quest draft or
+   Module quest draft. Quill creates one native campaign with one quest,
+   scene steps in saved campaign order, the first marked initial, and
+   a separate final step. Native inner document items represent saved
+   handouts. Objective titles become unrevealed objective definitions.
+   Module scope includes its connected dependency closure, not unrelated
+   campaign content. Copy build plan provides a creator-only plain-text
+   map of branches, flag conditions, selected cast and public dialogue,
+   clues and checks. It is not an import string. Branch transitions,
+   objective triggers and rewards must be configured manually in
+   Extended before play. Native NPC customization needs real NPC IDs;
+   Quill never guesses them. No automatic dialogue/cutscene generation.
+5. LINEAR MANUAL QUEST: Choose Linear from campaign or Linear from module.
+   This requires scenes without saved branch links or branch flags.
+   It uses Extended's native step-level Interact action to move to the
+   next scene in saved order, then the final step. Starting the campaign
+   is a separate action in Extended. Use Interact only when the scene's
+   RP task is complete. It does not check real location, inventory,
+   dice, combat or objective conditions. Native quest progression uses
+   a built-in effect classified as HIGH by Extended; inspect and approve
+   only your own reviewed test creation. Do not disable security.
+6. All creation data, even a hidden inner item or future scene, can be
+   inspectable by recipients. Review every included title, narration,
+   handout body and objective name; never share unfinished GM drafts.
+   Quill omits private notes, GM premise/synopsis, hidden clue bodies,
+   flag states, live roster, player records and session history. Build
+   plan only: branch conditions and public dialogue. Formatting controls
+   in text are converted to literal characters. No custom Lua, macros,
+   automatic chat, or game actions are generated. Native distribution
+   and item placement are manual; use Extended's own approval system.
+
+FIRST LIVE TEST: THE MISLAID COMPASS
+Open the bundled Examples/MislaidCompass-ExtendedDemo.stk in Notepad.
+In Quill GM tools > Prepare > Campaigns > Restore copy, paste and
+Restore as copy. Select The Mislaid Compass (Restored). Open its workshop.
+a. New roleplay item: make Broken Compass (name and description above).
+   Preview and copy native string. Import via Extended's Quick object
+   import. Verify name, icon and description; manually add it in Extended
+   if desired. Nothing should appear in native inventory before you act.
+b. Convert saved handout > A dockhand's note. Preview; copy native string,
+   import and manually add it to Extended inventory; use Read to see the
+   note. Verify the GM-only note is not in the creation.
+c. Linear from campaign (or Linear from module > The Mislaid Compass).
+   Preview three scene steps, one handout item and final step. Copy native
+   import, then review/confirm in Extended. Inspect the native campaign,
+   quest, three initial/ordinary scene steps plus final step, objective
+   and inner document in the creation tools. Right-click the campaign in
+   Extended's quest log and use its start action. After accepting the RP
+   task, use Extended's Interact roleplay action three times, one per
+   scene. Confirm final completion. Objective remains manual/unrevealed.
+   No actual quest reward, real game item, NPC action, or WoW quest is
+   created. Add and give the letter manually if desired.
+d. Load The Lantern Road tutorial and choose a campaign/module quest draft.
+   Verify branch map, step and inner documents. Linear mode must reject
+   it because it has branch links. Do not activate the unfinished draft.
+e. Disable Extended tools, reload, and repeat preview. Native copy must
+   refuse safely; Quill, manual plan and normal GM/player tools still work.
+   Report exact Extended version and any Lua error. Do not send exports
+   containing personal or private material.
+
+NEXT EXTENDED MILESTONES: reviewed branch and flag workflows, explicit
+NPC bindings and dialogue choices; item use conditions and reward
+effects; playtest full quest and sharing, then reusable linked assets
+and optional reverse-import support. These are not implemented yet.
+
+Upstream references:
+https://github.com/Total-RP/Total-RP-3-Extended/wiki
+https://github.com/Total-RP/Total-RP-3-Extended/wiki/Sharing-Total-RP-3-:-Extended-creations
+https://github.com/Total-RP/Total-RP-3-Extended/wiki/Campaign-creation---Part-1-:-Planning-ahead-and-filling-out-basic-details
 
 ====================================================================
 DM READY CHECK
@@ -398,7 +645,7 @@ DM READY CHECK
 A lightweight check, not a synchronized meeting, mandatory character
 creation, or invitation. Players can play without a sheet or the addon.
 
-1. On each tester's client, install v0.9 and /quill player. Have Rani
+1. On each tester's client, install this Forever build and /quill player. Have Rani
    create a simple optional sheet, open Readiness, choose it and enable
    sharing after reviewing the preview. Have Cait leave sheets empty.
 2. Group up in party/raid. DM: Storyteller > Ready check (or /quill ready).
@@ -424,7 +671,13 @@ creation, or invitation. Players can play without a sheet or the addon.
 6. Check a player without the addon or with status responses off; the
    row remains unknown (after 90 seconds No reply / unknown). Partial
    transfers time out as Incomplete / unknown. For best results test
-   in party/raid outside restricted instances. Consent applies to
+   in party/raid outside restricted instances. When the game restricts
+   messaging or its availability is unknown, Quill does not send,
+   respond to checks or query live group/target/remote TRP3 data.
+   Local campaign, player and backup tools remain available. After
+   restrictions clear, recheck if needed; pending approved sheet
+   fragments may resume only while current, in scope and consented.
+   Consent applies to
    future requests; a DM may already have seen an earlier summary.
    Responses are transient, not stored in campaign backups, and clear
    with a new check/reload. They do not automatically create a participant
@@ -434,7 +687,7 @@ creation, or invitation. Players can play without a sheet or the addon.
 LIBRARY & PORTABLE CONTENT
 ====================================================================
 Library > Packages has Modules, Saved encounters and Dice checks.
-STK3 is human-editable JSON data, not executable Lua or macros. GM
+STK3 and STK4 are human-editable JSON data, not executable Lua or macros. GM
 packages may contain spoilers; never use a GM package as a handout.
 
 Saved encounters:
@@ -461,19 +714,21 @@ Modules:
    roster replacement or narration occurs. STK2 also works.
 
 Private backup/restore:
-1. Prepare > Campaigns > Private backup. Copy all STK3 text into a
+1. Prepare > Campaigns > Private backup. Copy all STK4 text into a
    private file. Contains private notes, all GM content, current flags/
-   progress, active scene/module/ruleset, roster/turn, recap/timeline.
+   progress, chapters/bookmarks, active scene/module/ruleset, group status,
+   roster/turn, recap/timeline.
    Do not post it to general chat or share with players.
 2. Restore copy > paste whole package > Restore as copy. Creates an
-   independent campaign, original unchanged. STK2 and STK1 supported.
+   independent campaign, original unchanged. STK3, STK2 and STK1 supported.
 3. Invalid/damaged packages are rejected before records change. Max
    package 200,000 bytes. For larger content, and for retaining personal
    Player data, close WoW and copy StorytellersToolkit.lua from account
    SavedVariables under WTF. It contains all local private data.
 
 Examples (inside ZIP; open in text editor, copy entire file):
-LanternRoad-Campaign.stk: full GM tutorial backup.
+LanternRoad-ChapterCampaign.stk: STK4 three-chapter GM tutorial backup.
+LanternRoad-Campaign.stk: older STK3 full GM tutorial backup.
 LanternRoad-Module.stk: complete reusable adventure, advanced assets.
 LanternRoad-Encounter.stk: hut encounter plus attached dependencies.
 LanternRoad-PlayerHandout.wqh: public map note without GM secrets.
@@ -505,8 +760,12 @@ Optional Campfire Tales bridge:
 4. No automatic CFT writes, private journal import or messages.
 
 LIVE TEST CHECKLIST
+0. /reload and verify the gold quill icon is visible. Left-click to
+   open/close; right-click to open GM tools. Drag around the map;
+   reload to confirm position. Hide then reload; use /quill minimap
+   show or reset. Confirm Quill and CFT launchers work independently.
 1. Install/reload: /quill starts in compact Quick play. Verify exactly
-   four Player tabs and the GM tools switch; no campaigns/GM panels.
+   four Player tabs, My adventures and the GM tools switch; no GM panels.
    Click each tab, open a saved record, switch GM tools > Player, then
    return. Check height/width changes, highlighted states, cursor,
    click editing, scroll, scaling and saved/unsaved draft protection.
@@ -542,14 +801,33 @@ LIVE TEST CHECKLIST
    CFT public recap. /reload and relog, verify saved data and no lingering
    remote sheet statuses. Report steps, expected/actual, version and Lua
    errors (/console scriptErrors 1, then /reload).
+10. Compare ready checks in ordinary party/raid and, if the client
+    exposes a messaging lock, while restricted. Forever supports older
+    successful nil-return and global addon messaging APIs. When an
+    exposed lock is true, unavailable or fails, sends must refuse safely.
+    Verify no Lua errors, unexpected messages or lost local records.
+11. Import the bundled campaign, module, encounter, sheet, sheet
+    backup and handout examples. Test a copy/paste transfer between
+    separately installed Forever and Retail editions if available.
+12. Follow The Mislaid Compass Extended workshop live test above.
+    Verify item, Read, Interact and completion with Extended enabled,
+    and safe refusal with creation tools disabled.
 
 TEST STATUS
-Twelve offline suites pass: original model, backup, dice, chat, editor,
+Extended workshop tests cover native-template/codec contract
+with simulated APIs, capability refusal, fresh ID generation, public
+projection, UTF-8 document pages, quest step links and UI copy/preview.
+Actual native Extended import, Read and Interact still need live testing.
+See QA-0.10.0-parity.txt for current paired-client validation.
+Campaign hub, chapter tests and minimap mocked lifecycle, geometry
+and registered input simulations all passed. Current native game
+client behavior still needs live verification.
+Sixteen offline suites pass, including the chapter/playthrough model: original model, backup, dice, chat, editor,
 package tests; expanded mock UI; advanced model; simulated two-client
 addon transport for ready checks; character sheet transfer/backup;
 TRP3 snapshot, linking, privacy and cached cards; hardening cases. Covers STK1/STK2 import, STK3 round
 trip, refs, reset/current state, private handout projection, permission
-bridge verified with original CFT decoder, optional mechanics, mock
+bridge verified with the Forever CFT decoder, optional mechanics, mock
 ready request/response and consent, WQS1 individual imports/exports,
 WQB1 multi-page backups, rejected invalid/capacity-conflicting imports,
 mock optional TRP3 profile creation, switching, queued sharing safety and
@@ -560,30 +838,39 @@ for buttons and non-destructive local rolls. See QA-0.9.4.txt.
 The v0.9.5 hotfix also tests all five navigation clicks, native-style
 programmatic/user-input event distinction, dialog capture, and direct
 Player slash commands. See QA-0.9.5.txt.
-Real WoW Forever client, native
-layout, addon-message routing and actual multiplayer still need live
+The client-specific suite exercises guarded chat/API handling, registration,
+scope, queued sheet expiry and local workflow independence. Forever
+also exercises legacy APIs. A separate bidirectional test verifies
+STK4/STK3 campaigns, modules and encounters, WQS1/WQB1 sheets and WQH1
+handouts between editions, preserving chapter state on restoration.
+See QA-0.10.0-parity.txt. Earlier QA files are historical.
+Real Forever client layout, addon-message routing, restriction behavior,
+and actual multiplayer with installed TRP3/CFT still need live
 verification. This is an alpha, not a claim of live-client certification.
 
 LIMITS & PRIVACY
-24 campaigns; per campaign 80 scenes, 80 cast, 40 live participants,
+24 independent campaign/playthrough records; per campaign 40 chapters,
+80 scenes, 80 cast, 40 live participants,
 180 recaps, 60 checks, 30 encounters, 24 modules, 60 objectives, 80 clues,
 60 flags, 60 handouts, 24 rulesets, 240 timeline records, 30 cues/NPC.
-Player: 24 sheets, 100 notes (rejects new note at cap), 100 handouts.
+Player: 24 sheets, 100 notes (rejects new note at cap), 100 handouts,
+40 personal adventure bookmarks.
 Most long fields 12,000 bytes; chat slices up to 240 after pipe escaping.
 Package and sheet backup page cap 200,000; WQH1 import cap 80,000. Ready projection title
 100, concept 200, each attributes/inventory/conditions 350 bytes.
 GM and Player local views are not encryption or access control against
 another user of the same account/computer. Player notes, sheets and
-handout inbox are not included in GM STK3 exports. Ready sharing is
+handout inbox and personal bookmarks are not included in GM STK4 exports. Ready sharing is
 opt-in; only status responds by default to group/mutual-target checks.
 No mandatory character sheet, dice, TRP3, Campfire Tales, automatic
 public chat, real game combat, live campaign/roster sync or cloud service.
-Retail port remains a separate future release.
+Forever supports the same local workflows with legacy API compatibility.
+No attempt is made to bypass Blizzard messaging or secret-value rules.
 
 THANK YOU
 Daniel, Joanna, Rani and Cait: thank you for your prior Campfire Tales
 feedback, which informed the editing, sharing and privacy design.
-The Wayward Quill v0.9.5 alpha still needs live testing in Forever.
+The Wayward Quill v@project-version@ alpha needs live testing in both clients.
 
 Support development (optional):
 https://ko-fi.com/bc2026
@@ -591,8 +878,8 @@ https://ko-fi.com/bc2026
 All example prose is original unofficial roleplaying fiction.
 The Wayward Quill is not affiliated with or endorsed by Blizzard.
 
-NAVIGATION TROUBLESHOOTING (v0.9.5)
-If a tab does not respond, check the header version is v0.9.5.
+NAVIGATION TROUBLESHOOTING (alpha)
+If a tab does not respond, check the header shows your edition and v@project-version@.
 Title-strip dragging is intentional; navigation buttons use left-click.
 Real unsaved text or a visible dialog must be saved/closed/discarded
 before changing sections. Programmatic refreshes do not create drafts.

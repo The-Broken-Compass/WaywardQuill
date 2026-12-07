@@ -1,4 +1,19 @@
-# The Wayward Quill package formats (STK3, STK2, WQH1, WQS1, WQB1)
+# The Wayward Quill package formats (STK4, STK3, STK2, WQH1, WQS1, WQB1)
+
+## STK4 private campaign backup in v0.10 (Retail and Forever)
+
+STK4 is STK3 Campaign with the following additional fields. Module and Encounter exports stay STK3. STK4 is not a reusable published campaign or player-safe snapshot. Older Quill builds cannot read it. STK1/2/3 Campaign imports migrate to a single Chapter 1.
+
+| Root field | Meaning |
+|---|---|
+| playthroughName | Group/copy name, 1–100 bytes |
+| playthroughStatus | Not started, In progress, Paused, Completed, Archived |
+| lastPlayed | Unix timestamp or 0 |
+| activeChapter | Existing chapter ID |
+| chapters | Ordered array of 1–40 chapter objects |
+
+Chapter objects have id (unique standard record ID), title (1–100 bytes), scenes (ordered array of scene IDs), bookmark (scene ID in the chapter or empty), and status (Not started, In progress, Paused, Completed). Every campaign scene is assigned to exactly one chapter. An active scene, if present, must be the active chapter bookmark. On restore all chapter and scene references are remapped consistently with the existing package ID validation. Import preserves live progress. Fresh playthrough uses the same validated copy path but resets chapter status/bookmarks, turn, roster, history, flags, clues and objectives. No personal Player bookmarks are exported; they are in the local SavedVariables only.
+
 
 ## STK3 in v0.9.0
 
