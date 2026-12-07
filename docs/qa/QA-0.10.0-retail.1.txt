@@ -1,0 +1,52 @@
+THE WAYWARD QUILL | 0.10.0-retail.1 | CAMPAIGN HUB ALPHA
+
+Retail-only development. Prior minimap work and optional TRP3 Extended
+workshop retained. Forever 0.9.5.1 source/package untouched.
+
+OFFLINE QA
+16 suites passed: all 15 previous suites plus dedicated chapters.lua.
+Every addon Lua file parsed with texluac. Mock UI includes real
+registered left-click and layered header hit tests, group and chapter
+dialog navigation, draft guard, modal dismissal, personal bookmarks,
+chapter authoring, fresh playthrough, exact checkpoint and privacy.
+Model migration, scene membership, reorder/delete, cross-chapter
+branches, pause/resume, local copy isolation, STK4 validation and ID
+remapping, STK3 import and runtime reset/current state, player-local
+bookmark isolation and safe rejection when package references are
+missing/duplicated all passed. New STK4 tutorial example parsed and
+restored to new IDs. Existing examples and optional dependencies retained.
+
+LIVE RETAIL TEST (not yet performed)
+1. Back up addon + WTF, install, /reload. Player Quick play default.
+   Verify My adventures opens personal bookmarks only. Add two
+   bookmarks, edit chapters. /reload and verify persistence.
+2. /quill gm. Load tutorial. Adventures > Rename group > Wayfarers.
+   Resume adventure > Follow A. Check chapter header and active scene.
+   Chapters > preview Chapter I without resuming. Active scene must
+   stay Chapter II. Resume Chapter I and confirm; then Chapter II,
+   confirm that the exact previous scene resumes.
+3. Chapters > New chapter > New scene here. Save scene, verify
+   assigned destination without changing the active scene. Reorder,
+   move more scenes, mark chapter completed and confirm no scenes lost.
+4. Adventures > Fresh playthrough > Night Watch. Resume and choose
+   another branch. Set a flag, discover a clue, add recap, pause.
+   Switch to Wayfarers; no changed state from Night Watch. Resume.
+   /reload; open GM tools and confirm last GM campaign and scene.
+5. Private backup, copy STK4, Restore copy. Confirm chapter order,
+   checkpoints, group name/status, independent IDs and progress.
+   Import older STK3 module; appended scenes assigned to current
+   chapter, no active scene changed. Invalid package must not import.
+6. Try Adventures/Chapters/Resume with unsaved fields; must block.
+   Close modal; ensure normal game input restored. Test 1920x1080,
+   smaller screen/UI scale, caret and minimap.
+7. Verify basic no-TRP3/Extended operation; existing Extended workshop
+   remains alpha and needs native import/Read/Interact live validation.
+
+DESIGN BOUNDARY
+A local playthrough is an independent campaign record. Fresh playthrough
+is NOT a shared template update or published campaign; full clean
+publishing format/manifest is planned 0.11. Player bookmarks are manual
+and private; invites and GM-authoritative public progress are planned
+0.12. No new communications, forced ruleset or mandatory dependency.
+24 campaign/playthrough records, 40 chapters each, 200k-byte copy/backup
+limit retained. No game client or multiplayer available for offline QA.

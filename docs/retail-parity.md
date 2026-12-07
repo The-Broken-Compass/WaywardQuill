@@ -7,6 +7,8 @@ Status: audit only. No Retail code changes have been made.
 - **Audited at:** v0.9.5 (`chore(init): first`), branch `dt-21-release-ci`.
 - **Compared with:** Campfire Tales Retail build `0.2.7-retail.1` (`CampfireTales-v0.2.7-retail.1-Retail.zip`, read in memory) and Campfire Tales Forever (`F:\GitHub\CampfireTales`).
 
+> **Status at 0.10.0:** items 1, 2 and 4 are done (`ST.messagingRestricted()`, incoming messages dropped while restricted, per-edition TOCs). Items 3 and 5 are partly done: the header shows `ST.edition` (now read from `## X-Edition`), and chat sends refuse `false` or non-zero results, but nothing listens for `ADDON_ACTION_BLOCKED`. Items 6 to 10 are still open; the line numbers below are from 0.9.5.
+
 ## Method
 
 1. Stripped comments and strings from every `.lua` file and listed each identifier that is not a Lua keyword, a Lua 5.1 standard library name, or declared locally in the same file. False positives (multi-line table keys, loop variables) were removed by hand. The resulting list is also the `read_globals` list in `.luacheckrc`.

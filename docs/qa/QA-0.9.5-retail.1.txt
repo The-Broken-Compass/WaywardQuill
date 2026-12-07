@@ -1,0 +1,42 @@
+THE WAYWARD QUILL | RETAIL ALPHA | 0.9.5-retail.1
+Target: World of Warcraft Retail / Midnight 12.1.7 (120107)
+
+Release baseline: Forever v0.9.5. Separate install archive and title;
+no edits to the Forever source or release. Existing Player-first UI,
+navigation fix, tutorials and feature set retained. Compatible text
+formats: STK1/STK2 imports; STK3 exports; WQS1, WQB1, WQH1.
+The WQREADY1 protocol is unchanged. Separate clients cannot exchange
+live messages across editions; text package portability is local.
+
+RETAIL CHANGE SUMMARY
+- Chat and addon messages refuse unavailable/unknown/restricted APIs.
+- Secret values are rejected before use by identity/chat API wrappers.
+- Ready registration requires positive results; sending requires success.
+- No live group/target/remote TRP3 queries in restricted contexts.
+- Ready messages validate current scope and self identity.
+- Unsuccessful initial responses discard unsent sheet chunks and restore
+  the previous request; approved queued transfers expire or resume only
+  with scope and consent revalidated. Editing/opt-out revokes sharing.
+- Local campaigns, optional sheets, dice, imports/exports remain usable.
+- Retail title, version, install directions and live test checklist.
+
+OFFLINE VALIDATION: PASS
+All 13 Lua suites, including model, backup, dice, chat, editor, packages,
+advanced, hardening, ready, sheet_transfers, trp_bridge, ui, retail_api.
+All 17 addon Lua files syntax checked. Two-client simulated readiness,
+native-style mock UI navigation and privacy checks included.
+250 corrupt package/sheet inputs rejected with no mutation.
+Retail CFT decoder verified with advanced suite.
+Retail-specific API test simulated missing/secret/errored lockdown and
+API results, failed registration, unknown identity, secret packet values,
+no restricted queries/transmissions, local authoring/export, consent-only
+queue transfers, expiry, scope loss, and stale response refusal.
+
+NOT LIVE CERTIFIED
+Actual WoW Retail UI, multiplayer routing, messaging restrictions and
+installed TRP3/CFT must be tested in the game client. Follow README's
+live checklist. This is a separate alpha, not a beta or stable release.
+
+API references consulted:
+https://worldofwarcraft.blizzard.com/en-gb/news/24315749
+https://github.com/BigWigsMods/WoWUI/blob/live/AddOns/Blizzard_APIDocumentationGenerated/ChatInfoDocumentation.lua
