@@ -1,0 +1,41 @@
+THE WAYWARD QUILL | 0.9.6-retail.1 | EXTENDED WORKSHOP ALPHA
+
+Retail-only development from 0.9.5-retail.2. User confirmed the Retail
+minimap marker in-game; previous Forever build remains on hold.
+
+NATIVE API RESEARCH
+Compared Total RP 3 Extended 2.3.6 (schema 1062) and source main at the
+time of development (1063), including the native templates, quick import
+handler, quest action types, native quest progression effects and core
+TRP3 codec. The upstream pattern calls its own serializer, game
+compression and LibDeflate Print encoder; Quill does not bundle them.
+The user manually imports through Extended's own confirmation. No DB
+registration, activation, inventory, security or network calls by Quill.
+Unsupported schema/API results fail closed.
+
+Source references (upstream):
+https://github.com/Total-RP/Total-RP-3-Extended
+https://github.com/Total-RP/Total-RP-3-Extended/blob/2.3.6/totalRP3_Extended_Tools/List/List.lua
+https://github.com/Total-RP/Total-RP-3-Extended/blob/2.3.6/totalRP3_Extended_Tools/Campaign/Campaign.lua
+https://github.com/Total-RP/Total-RP-3-Extended/blob/2.3.6/totalRP3_Extended_Tools/Document/Document.lua
+https://github.com/Total-RP/Total-RP-3-Extended/blob/main/totalRP3_Extended/Quest/Quest.lua
+https://github.com/Total-RP/Total-RP-3-Extended/blob/main/totalRP3_Extended/Quest/QuestEffects.lua
+https://github.com/Total-RP/Total-RP-3/blob/main/totalRP3/Core/Compression.lua
+https://github.com/Total-RP/Total-RP-3-Extended/wiki/Sharing-Total-RP-3-:-Extended-creations
+
+VALIDATION
+All 15 Retail offline suites passed, including simulated Extended
+template and codec calls, data projections, UTF-8 page integrity,
+module closure, fresh IDs/collision rejection, branching refusal,
+manual native Interact action structure and final step, unsafe API
+results, and UI review/copy/cancel. Existing regression protections
+retained. All Lua source parsed; ZIP and sample STK3 verified.
+The actual WoW compression and native importer/runtime are NOT
+available in this offline harness. Live tests are required for native
+item display, Read, quest start/Interact/final completion and approvals.
+Do not treat this experimental release as beta-certified.
+
+Deferred: conditional branch effects, objective/reward automation,
+native NPC binding, interactive dialogue/cutscenes, live player
+distribution, reverse import. The linear mode is manually progressed,
+not automatic location/combat/dice checking.

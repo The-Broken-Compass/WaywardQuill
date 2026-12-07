@@ -1,0 +1,21 @@
+THE WAYWARD QUILL | 0.9.5-retail.2 | MINIMAP HOTFIX ALPHA
+Edition: Retail
+The previous release did not include a minimap button.
+
+Added a standalone launcher in Minimap.lua, loaded after UI.lua.
+Bundled original 32-bit RGBA 64x64 gold quill/compass TGA.
+Default lower-right position avoids CFT's default lower-left.
+Left click opens/closes existing UI; right click reuses GM slash path.
+Drag placement follows round or square minimaps and saved position.
+Show/hide/reset commands preserve campaign and player draft state.
+Launcher retries on addon load/login/world entry; no extra dependencies.
+SavedVariables, transfer formats, and readiness transport unchanged.
+
+VALIDATION
+All 14 offline test suites pass, including new standalone minimap
+lifecycle and geometry checks and existing full mock UI augmented with
+launcher clicks, draft guard and slash visibility tests.
+All addon Lua files parse; archive structure and TGA verified.
+Existing native-client testing requirements remain. Actual minimap
+rendering, native interaction and third-party minimap mods need a
+live-client test. This is a focused alpha hotfix, not beta certification.

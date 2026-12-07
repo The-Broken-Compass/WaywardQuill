@@ -1,18 +1,27 @@
 # Changelog
 
-All notable changes to The Wayward Quill. Newest first. Releases up to 0.9.5 target WoW: Forever (Interface 16001).
+All notable changes to The Wayward Quill. Newest first. Releases up to 0.9.5 target WoW: Forever (Interface 16001); 0.10.0 onwards ships one package for Forever and Retail.
 
-## [Unreleased]
+## [0.10.0] - beta, Forever and Retail
+
+Upstream released this as 0.10.0-forever.1 and 0.10.0-retail.2. The Lua was already identical apart from the version and edition, so the two are now one package.
 
 ### Added
 
+- Adventure hub: a persistent last GM playthrough, ordered chapters with checkpoints, independent fresh runs, and pause / complete / archive status. `/quill adventures` opens it.
+- Player adventure bookmarks (`/quill myadventures`).
+- STK4 private campaign backups that keep chapters and checkpoints. STK1 to STK3 still import; older Quill versions can't read STK4.
+- Optional three-chapter tutorial and the `LanternRoad-ChapterCampaign.stk` example.
+- Optional Extended quest workshop (from 0.9.6): Quick Object Import for simple items, readable documents and quest drafts, with manual linear progression. Needs Total RP 3: Extended. Adds the `MislaidCompass-ExtendedDemo.stk` example.
+- Minimap button with a bundled quill icon (from 0.9.5.1): left click opens Quill, right click opens GM tools, drag to move, `/quill minimap show|hide|reset`.
+- Retail (Midnight 12.1.7) support. `StorytellersToolkit_Mainline.toc` loads on Retail and `StorytellersToolkit_Camelot.toc` on Forever; `## X-Edition` sets the edition.
 - Release packaging: `.pkgmeta`, a tag-triggered release workflow and a pull request check workflow.
-- `scripts/check_package.py`, a static check of what the package ships.
-- `docs/retail-parity.md`, an audit of what a Retail (Midnight) build would need.
 
 ### Changed
 
-- The version in the TOC and in-game header now comes from the release tag.
+- One messaging restriction check (`ST.messagingRestricted`) everywhere. Retail fails closed if the lockdown check is missing; Forever accepts a missing check but refuses a locked one. Incoming addon messages are dropped while restricted.
+- Unit, chat and TRP3 results are guarded against restricted values; chat sends only count as sent on a positive result.
+- The header shows the edition and the version from the release tag.
 - QA reports moved to `docs/qa/` and no longer ship in the addon folder.
 
 ## [0.9.5] - Forever

@@ -27,10 +27,10 @@ local function snapshot(raw,localProfile)
     out.appearance=table.concat(physical,"; ")
     if localProfile then
         local about=tbl(p.about); local t1,t2=tbl(about.T1),tbl(about.T2)
-        local function body(v) return plain(type(v)=="table" and v.TX or v,5000) end
+        local function body(v) if not ST.safe(v) then return "" end; return plain(type(v)=="table" and v.TX or v,5000) end
         local text={}
-        if about.TE==1 then text[#text+1]=body(t1)
-        elseif about.TE==2 then
+        if ST.safe(about.TE) and about.TE==1 then text[#text+1]=body(t1)
+        elseif ST.safe(about.TE) and about.TE==2 then
             local ph,ps=body(t2.PH),body(t2.PS)
             if ph~="" then text[#text+1]="Physical description:\n"..ph end
             if ps~="" then text[#text+1]="Personality:\n"..ps end
@@ -38,7 +38,8 @@ local function snapshot(raw,localProfile)
         out.description=table.concat(text,"\n\n")
         local traits={}
         for _,trait in ipairs(tbl(tbl(p.misc).PS)) do
-            local v=tbl(trait); local l,r=plain(v.LT or v.L,80),plain(v.RT or v.R,80)
+            local v=tbl(trait); local l,r=plain(v.LT,80),plain(v.RT,80)
+            if l=="" then l=plain(v.L,80) end; if r=="" then r=plain(v.R,80) end
             if l~="" and r~="" then traits[#traits+1]=l.." / "..r end
             if #traits>=16 then break end
         end
@@ -125,7 +126,7 @@ function ST.trpHasSheet()
 end
 function ST.trpRemote(name)
     if not ST.safe(name) or type(name)~="string" or name=="" then return nil end
-    if C_ChatInfo and C_ChatInfo.InChatMessagingLockdown and ST.call(C_ChatInfo.InChatMessagingLockdown)~=false then return nil end
+    if ST.messagingRestricted() then return nil end
     local ok,out=pcall(function()
         local r=tbl(api().register)
         if ST.call(r.isIDIgnored,name)==true or ST.call(r.isUnitIDKnown,name)==false then return end

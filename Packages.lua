@@ -65,7 +65,7 @@ local function refs(raw,key)
 end
 local function validate(raw)
     obj(raw,"Package")
-    if (raw.format~="STK2" and raw.format~="STK3") or not kinds[raw.kind] then fail("Unsupported package format or kind.") end
+    if (raw.format~="STK2" and raw.format~="STK3" and raw.format~="STK4") or not kinds[raw.kind] or (raw.format=="STK4" and raw.kind~="Campaign") then fail("Unsupported package format or kind.") end
     local kind=raw.kind
     local p={format=raw.format,kind=kind,title=text(raw.title,100,"Package title",true)}
     p.description=text(raw.description,12000,"Package description")
@@ -161,6 +161,38 @@ local function validate(raw)
         checkRef("scenes",p.activeScene); checkRef("actors",p.turn)
         if p.started~=(p.turn~="") then fail("Invalid active encounter turn.") end
         for _,list in ipairs({p.recap,p.timeline}) do for _,r in ipairs(list) do if r.session>p.session then fail("History session is newer than the campaign.") end end end
+        if raw.format=="STK4" then
+            local function state(v,allowed,label)
+                for _,x in ipairs(allowed) do if v==x then return v end end
+                fail("Invalid "..label..".")
+            end
+            p.playthroughName=text(raw.playthroughName,100,"Playthrough name",true)
+            p.playthroughStatus=state(raw.playthroughStatus,ST.playthroughStates,"playthrough status")
+            p.lastPlayed=integer(raw.lastPlayed,0,99999999999,"Last played",0)
+            p.activeChapter=identifier(raw.activeChapter,"Active chapter")
+            p.chapters=ST.jsonArray()
+            local assigned,active={},nil
+            for _,r in ipairs(array(raw.chapters,ST.limits.chapters,"chapters")) do
+                obj(r,"Chapter")
+                local ch={id=identifier(r.id,"chapter"),title=text(r.title,100,"Chapter title",true),
+                    status=state(r.status,ST.chapterStates,"chapter status"),scenes=refs(r,"scenes"),bookmark=identifier(r.bookmark,"Chapter bookmark",true)}
+                if ids[ch.id] then fail("Duplicate chapter ID.") end
+                ids[ch.id]=true
+                local found=ch.bookmark==""
+                for _,id in ipairs(ch.scenes) do
+                    checkRef("scenes",id)
+                    if assigned[id] then fail("Scene assigned to multiple chapters.") end
+                    assigned[id]=ch.id
+                    if id==ch.bookmark then found=true end
+                end
+                if not found then fail("Chapter bookmark is outside its chapter.") end
+                if ch.id==p.activeChapter then active=ch end
+                p.chapters[#p.chapters+1]=ch
+            end
+            for _,r in ipairs(p.scenes) do if not assigned[r.id] then fail("Scene is missing a chapter assignment.") end end
+            if not active then fail("Missing active chapter.") end
+            if p.activeScene~="" and (assigned[p.activeScene]~=active.id or active.bookmark~=p.activeScene) then fail("Active scene and chapter bookmark disagree.") end
+        end
     else
         if #p.actors>0 or #p.recap>0 or #p.timeline>0 or raw.started or raw.turn or raw.activeScene or (raw.activeModule and raw.activeModule~="") or (raw.activeRuleset and raw.activeRuleset~="") then fail("Reusable packages cannot contain live roster, turn or recap history.") end
         local root
@@ -207,14 +239,18 @@ local function project(key,r)
     end
     return v
 end
-function ST.exportPackage(c,kind,id)
+local function exportPackage(c,kind,id,freshName)
     if not c or not kinds[kind] then return nil,"Choose a campaign and package type." end
     ST.migrateContent(c)
-    local p={format="STK3",kind=kind,title=c.title,description="",entry=""}
+    local p={format=kind=="Campaign" and ST.reconcileChapters and "STK4" or "STK3",kind=kind,title=c.title,description="",entry=""}
     local source=c
     if kind=="Campaign" then
         for k in pairs(ST.fieldSpec.campaign) do p[k]=c[k] end
         for _,k in ipairs({"created","session","round","started","activeScene","turn","activeModule","activeRuleset"}) do p[k]=c[k] end
+        if p.format=="STK4" then
+            for _,k in ipairs({"playthroughName","playthroughStatus","lastPlayed","activeChapter"}) do p[k]=c[k] end
+            p.chapters=arr(c.chapters,function(ch) return {id=ch.id,title=ch.title,status=ch.status,scenes=arr(ch.scenes),bookmark=ch.bookmark} end)
+        end
     else
         local root=ST.asset(c,kind=="Module" and "module" or "encounter",id)
         if not root then return nil,"Choose a saved "..kind:lower().."." end
@@ -222,12 +258,23 @@ function ST.exportPackage(c,kind,id)
         p.title=root.title; p.description=kind=="Module" and root.description or ""; p.entry=root.id
     end
     for _,k in ipairs(keys) do p[k]=arr(source[k],function(r) return project(k,r) end) end
+    if freshName and p.format=="STK4" then
+        p.playthroughName=freshName; p.playthroughStatus="Not started"; p.lastPlayed=0
+        p.created=ST.now(); p.session=1; p.round=1; p.started=false; p.turn=""; p.activeModule=""
+        p.actors=ST.jsonArray(); p.recap=ST.jsonArray(); p.timeline=ST.jsonArray()
+        for _,r in ipairs(p.objectives) do r.status=r.initial end
+        for _,r in ipairs(p.clues) do r.status=r.initial end
+        for _,r in ipairs(p.flags) do r.value=r.initial end
+        for _,ch in ipairs(p.chapters) do ch.bookmark=""; ch.status="Not started" end
+        local first=p.chapters[1]; p.activeChapter=first.id; p.activeScene=first.scenes[1] or ""; first.bookmark=p.activeScene
+    end
     local ok,out=pcall(function() return ST.jsonEncode(validate(p)) end)
     if not ok then return nil,"Cannot export: "..tostring(out) end
-    local result="STK3:"..out
+    local result=p.format..":"..out
     if #result>ST.backupLimit then return nil,"Package exceeds the 200,000-byte limit. Export smaller modules or back up SavedVariables while WoW is closed." end
     return result
 end
+function ST.exportPackage(c,kind,id) return exportPackage(c,kind,id) end
 function ST.inspectPackage(input)
     if type(input)~="string" or #input>ST.backupLimit then return nil,"Package exceeds the 200,000-byte limit." end
     local s=ST.trim(input)
@@ -236,7 +283,7 @@ function ST.inspectPackage(input)
         if not c then return nil,err end
         return {format="STK1",kind="Campaign",title=c.title,scenes=c.scenes,npcs=c.npcs,actors=c.actors,recap=c.recap,checks={},encounters={},modules={}}
     end
-    if s:sub(1,5)=="STK2:" or s:sub(1,5)=="STK3:" then s=s:sub(6) end
+    if s:sub(1,5)=="STK2:" or s:sub(1,5)=="STK3:" or s:sub(1,5)=="STK4:" then s=s:sub(6) end
     local ok,p=pcall(function() return validate(ST.jsonDecode(s)) end)
     if not ok then return nil,"Package rejected: "..tostring(p):gsub("^.-:%d+: ","") end
     return p
@@ -269,7 +316,12 @@ function ST.importPackage(input,c,onlyCampaign)
     for _,k in ipairs(keys) do
         for _,r in ipairs(p[k]) do local old=r.id; r.id=ST.id(); remap[old]=r.id end
     end
+    for _,ch in ipairs(p.chapters or {}) do local old=ch.id; ch.id=ST.id(); remap[old]=ch.id end
     local function ref(id) return remap[id] or "" end
+    for _,ch in ipairs(p.chapters or {}) do
+        for i,id in ipairs(ch.scenes) do ch.scenes[i]=ref(id) end
+        ch.bookmark=ref(ch.bookmark)
+    end
     for _,s in ipairs(p.scenes) do
         s.nextA=ref(s.nextA); s.nextB=ref(s.nextB); s.flagA=ref(s.flagA); s.flagB=ref(s.flagB)
         for _,k in ipairs(ST.sceneRefs) do for i,id in ipairs(s[k]) do s[k][i]=ref(id) end end
@@ -295,12 +347,18 @@ function ST.importPackage(input,c,onlyCampaign)
     if p.kind=="Campaign" then
         local copy={id=ST.id(),title=ST.clean(p.title,87).." (Restored)",setting=p.setting,premise=p.premise,notes=p.notes,created=p.created,session=p.session,round=p.round,started=p.started,activeScene=ref(p.activeScene),turn=ref(p.turn),activeModule=ref(p.activeModule),activeRuleset=ref(p.activeRuleset)}
         for _,k in ipairs(keys) do copy[k]=plain(p[k]) end
+        if p.format=="STK4" then
+            copy.chapters=plain(p.chapters); copy.activeChapter=ref(p.activeChapter)
+            copy.playthroughName=p.playthroughName; copy.playthroughStatus=p.playthroughStatus; copy.lastPlayed=p.lastPlayed
+        end
         table.insert(ST.db.campaigns,copy)
+        ST.migrateContent(copy)
         return copy,"Campaign"
     end
     for _,k in ipairs(ST.refKinds) do for _,r in ipairs(p[k]) do c[k][#c[k]+1]=plain(r) end end
     for _,r in ipairs(p.modules) do c.modules[#c.modules+1]=plain(r) end
     -- Import never replaces a live roster, turn, session, recap or active scene.
+    if ST.reconcileChapters then ST.reconcileChapters(c) end
     return c,p.kind,ref(p.entry)
 end
 function ST.export(c) return ST.exportPackage(c,"Campaign") end
@@ -308,4 +366,19 @@ function ST.restore(text)
     local c,kind=ST.importPackage(text,nil,true)
     if not c then return nil,kind end
     return c
+end
+
+-- Make a clean local playthrough from the source's authored content.
+-- Restore is separately exposed and retains live state.
+function ST.newPlaythrough(source,name)
+    name=ST.clean(name,100)
+    if not source or ST.campaign(source.id)~=source then return nil,"Choose a saved adventure." end
+    if name=="" then return nil,"Enter a group / playthrough name." end
+    if #ST.db.campaigns>=ST.limits.campaigns then return nil,"Campaign limit reached." end
+    local encoded,e=exportPackage(source,"Campaign",nil,name)
+    if not encoded then return nil,e end
+    local copy,err=ST.importPackage(encoded,nil,true)
+    if not copy then return nil,err end
+    copy.title=source.title
+    return copy
 end

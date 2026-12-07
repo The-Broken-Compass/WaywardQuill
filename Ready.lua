@@ -12,6 +12,7 @@ local function nameKey(s)
 end
 ST.readyNameKey=nameKey
 local function unitName(unit)
+    if ST.messagingRestricted() then return nil end
     if ST.call(UnitIsPlayer,unit)~=true then return nil end
     local n,r=ST.call(UnitFullName,unit)
     if type(n)~="string" or n=="" then return nil end
@@ -20,6 +21,7 @@ local function unitName(unit)
     return nameKey(full) and full or nil
 end
 local function selfName()
+    if ST.messagingRestricted() then return nil end
     local n,r=ST.call(UnitFullName,"player")
     if type(n)~="string" then return nil end
     if type(r)~="string" or r=="" then r=ST.call(GetNormalizedRealmName) end
@@ -27,6 +29,7 @@ local function selfName()
 end
 function ST.readyGroup()
     local list,seen={},{}; local me=selfName()
+    if not me then return list end
     local function add(unit)
         local n=unitName(unit); local k=nameKey(n)
         if k and k~=me and not seen[k] then seen[k]=true; list[#list+1]=n end
@@ -37,26 +40,44 @@ function ST.readyGroup()
     return list
 end
 local function permitted(sender)
-    local k=nameKey(sender); if not k or k==selfName() then return false end
+    local me=selfName(); if not me then return false end
+    local k=nameKey(sender); if not k or k==me then return false end
     for _,n in ipairs(ST.readyGroup()) do if nameKey(n)==k then return true end end
     return nameKey(unitName("target"))==k
 end
-function ST.readyRegister()
-    if not C_ChatInfo or not C_ChatInfo.RegisterAddonMessagePrefix then return false end
-    local ok,res=pcall(C_ChatInfo.RegisterAddonMessagePrefix,PREFIX)
-    R.registered=ok and (res==true or res==0 or (Enum and Enum.RegisterAddonMessagePrefixResult and res==Enum.RegisterAddonMessagePrefixResult.DuplicatePrefix))
-    if C_ChatInfo.IsAddonMessagePrefixRegistered then R.registered=ST.call(C_ChatInfo.IsAddonMessagePrefixRegistered,PREFIX)==true end
-    return R.registered
+-- Both clients use the same protocol. Forever retains the earlier legacy
+-- registration/send API and successful nil-return convention; Retail
+-- requires an explicit result and refuses unknown restriction state.
+local function messagingAPI(key,legacy)
+    local fn=C_ChatInfo and C_ChatInfo[key]
+    if ST.edition=="Forever" and ST.safe(fn) and fn==nil then fn=legacy end
+    if ST.safe(fn) and type(fn)=="function" then return fn end
 end
-local function allowed()
-    if not R.registered or not C_ChatInfo or not C_ChatInfo.SendAddonMessage then return false end
-    if C_ChatInfo.InChatMessagingLockdown and ST.call(C_ChatInfo.InChatMessagingLockdown)~=false then return false end
+function ST.readyRegister()
+    R.registered=false
+    local register=messagingAPI("RegisterAddonMessagePrefix",RegisterAddonMessagePrefix)
+    if not register then return false end
+    local ok,res=pcall(register,PREFIX)
+    if not ok or not ST.safe(res) then return false end
+    local verify=messagingAPI("IsAddonMessagePrefixRegistered",IsAddonMessagePrefixRegistered)
+    if res~=0 and res~=1 and res~=true then
+        if not (ST.edition=="Forever" and res==nil and verify and ST.call(verify,PREFIX)==true) then return false end
+    end
+    local rawVerify=C_ChatInfo and C_ChatInfo.IsAddonMessagePrefixRegistered
+    local hadVerifier=not ST.safe(rawVerify) or rawVerify~=nil
+    if (hadVerifier or verify) and ST.call(verify,PREFIX)~=true then return false end
+    R.registered=true
     return true
 end
+local function allowed()
+    return R.registered==true and messagingAPI("SendAddonMessage",SendAddonMessage)~=nil and not ST.messagingRestricted()
+end
 local function send(packet,channel,target)
-    if #packet>240 or not allowed() then return false end
-    local ok,res=pcall(C_ChatInfo.SendAddonMessage,PREFIX,packet,channel,target)
-    return ok and (res==0 or res==nil or res==true)
+    if not allowed() or not ST.safe(packet) or type(packet)~="string" or #packet>240 or not ST.safe(channel) or not ST.safe(target) then return false end
+    local fn=messagingAPI("SendAddonMessage",SendAddonMessage)
+    if not fn then return false end
+    local ok,res=pcall(fn,PREFIX,packet,channel,target)
+    return ok and ST.safe(res) and (res==0 or res==true or (ST.edition=="Forever" and res==nil))
 end
 local function changed() if ST.readyChanged then ST.readyChanged() end end
 local function token()
@@ -116,6 +137,7 @@ local function queueSheet(t,sender,v)
 end
 function ST.readyCheck(mode)
     if not allowed() then return nil,"Addon messaging unavailable or restricted." end
+    if not selfName() then return nil,"Your character identity is unavailable." end
     if R.token and ST.now()-R.lastCheck<10 then return nil,"Wait ten seconds between checks." end
     local list,channel,target
     if mode=="Target" then target=unitName("target"); if not target or nameKey(target)==selfName() then return nil,"Target another player." end list={target}; channel="WHISPER"
@@ -128,12 +150,14 @@ function ST.readyCheck(mode)
     changed(); return true
 end
 function ST.readyPromptSheet(id)
+    if not allowed() then return nil,"Addon messaging unavailable or restricted." end
     local r=R.by and R.by[id]
     if not r or not R.token or ST.now()>R.expires or r.status~="No sheet" or r.prompted or not permitted(r.title) then return nil,"Select a current responder who has no sheet." end
     if not send("M "..R.token,"WHISPER",r.title) then return nil,"Prompt could not be sent." end
     r.prompted=true; r.status="Sheet requested"; changed(); return true
 end
 function ST.readyPromptReply(sender,t,accepted)
+    if not allowed() then return false end
     local k=nameKey(sender); local q=k and R.requests[k]
     if not q or q.token~=t or not q.prompted or q.replied or ST.now()-q.created>90 or not permitted(sender) or ST.db.player.readyStatus==false then return false end
     local sent=send("R "..t.." "..(accepted and "A" or "D"),"WHISPER",sender)
@@ -141,8 +165,9 @@ function ST.readyPromptReply(sender,t,accepted)
     return sent
 end
 function ST.readyReceive(prefix,msg,channel,sender)
-    if not ST.safe(prefix) or prefix~=PREFIX or not ST.db or not ST.safe(msg) or type(msg)~="string" or #msg>240 or not ST.safe(channel) then return end
-    local k=nameKey(sender); if not k or k==selfName() then return end
+    if not allowed() or not ST.safe(prefix) or prefix~=PREFIX or not ST.db or not ST.safe(msg) or type(msg)~="string" or #msg>240 or not ST.safe(channel) then return end
+    local me=selfName(); if not me then return end
+    local k=nameKey(sender); if not k or k==me then return end
     local cmd,t,rest=msg:match("^(%u) ([%x%-]+) ?(.*)$")
     if not validToken(t) then return end
     local now=ST.now()
@@ -158,13 +183,14 @@ function ST.readyReceive(prefix,msg,channel,sender)
         if not send("R "..t.." "..status,"WHISPER",sender) then
             -- No unsolicited chunks when the initial response failed.
             while #R.queue>start do table.remove(R.queue) end
+            R.requests[k]=old
         end
     elseif cmd=="M" then
         local q=R.requests[k]
         if channel~="WHISPER" or rest~="" or not q or q.token~=t or q.prompted or now-q.created>90 or not permitted(sender) or ST.db.player.readyStatus==false or hasSheet() then return end
         q.prompted=true
         if ST.onReadyPrompt then ST.onReadyPrompt(sender,t) else ST.print(sender.." requested an optional sheet. /quill player") end
-    elseif channel=="WHISPER" and t==R.token and now<=(R.expires or 0) and R.by and R.by[k] then
+    elseif channel=="WHISPER" and t==R.token and now<=(R.expires or 0) and R.by and R.by[k] and permitted(sender) then
         local r=R.by[k]
         if cmd=="R" then
             if rest=="N" and not r.responded then r.status="No sheet"; r.responded=true
@@ -191,13 +217,17 @@ function ST.readyTick()
     local now=ST.now()
     for k,q in pairs(R.requests) do if now-q.created>90 then R.requests[k]=nil end end
     if #R.queue>0 then
-        local x=table.remove(R.queue,1)
-        local sheet=approved()
-        if not sheet or sheet.id~=x.sheetID or ST.db.player.readyStatus==false then R.queue={}
-        elseif x.expires>=now and permitted(x.target) and not send(x.packet,"WHISPER",x.target) then
-            -- Temporary restriction or throttling: retry until expiry, never
-            -- bypass consent, scope, or the game's own messaging restrictions.
-            R.queue[#R.queue+1]=x
+        if ST.db.player.readyStatus==false or not ST.db.player.readyShare then R.queue={}
+        elseif ST.messagingRestricted() then
+            -- No unit or profile lookups while restricted; expire queued data.
+            for i=#R.queue,1,-1 do if R.queue[i].expires<now then table.remove(R.queue,i) end end
+        else
+            local x=table.remove(R.queue,1)
+            local sheet=approved()
+            if not sheet or sheet.id~=x.sheetID then R.queue={}
+            elseif x.expires>=now and permitted(x.target) and not send(x.packet,"WHISPER",x.target) then
+                R.queue[#R.queue+1]=x
+            end
         end
     end
     if R.token and R.expires and now>R.expires and not R.expired then

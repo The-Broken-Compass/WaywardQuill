@@ -13,12 +13,12 @@ Part of The Broken Compass collection.
 | Flavour | Interface | Status |
 | --- | --- | --- |
 | WoW: Forever 1.60.1 | 16001 | Supported (alpha) |
-| Retail (Midnight 12.1.7) | 120107 | Planned. See [docs/retail-parity.md](docs/retail-parity.md). |
+| Retail (Midnight 12.1.7) | 120107 | Supported (alpha). See [docs/retail-parity.md](docs/retail-parity.md) for what still needs a live test. |
 
 ## Install
 
 1. Close WoW. If you are upgrading, back up your `WTF` folder first.
-2. Extract the zip into `World of Warcraft\_forever_\Interface\AddOns\`. You should end up with `AddOns\StorytellersToolkit\StorytellersToolkit.toc`.
+2. Extract the zip into `World of Warcraft\_forever_\Interface\AddOns\` (Forever) or `World of Warcraft\_retail_\Interface\AddOns\` (Retail). One download serves both: you should end up with `AddOns\StorytellersToolkit\` holding `StorytellersToolkit_Camelot.toc` and `StorytellersToolkit_Mainline.toc`. Delete an old `StorytellersToolkit.toc` if one is left from 0.10 or earlier.
 3. Enable The Wayward Quill at character selection and log in.
 4. Type `/quill`.
 
@@ -36,6 +36,9 @@ When upgrading, overwrite the `StorytellersToolkit` folder and leave `WTF` alone
 | `/quill quick`, `/quill sheets`, `/quill handouts`, `/quill readiness` | Open that Player tab directly |
 | `/quill dice` | Open GM Dice |
 | `/quill ready` | Open the GM Ready Check |
+| `/quill adventures` | Open the GM adventure hub |
+| `/quill myadventures` | Open your adventure bookmarks in Player |
+| `/quill minimap show`, `hide`, `reset` | Show, hide or reset the minimap button |
 | `/quill status` | Print the current page, draft flag and open dialog, for bug reports |
 | `/quill help` | List the commands |
 

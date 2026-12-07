@@ -1,6 +1,6 @@
 local _,ST=...
 -- Optional, original one-session campaign. Nothing is seeded automatically.
-function ST.demo(legacyTutorial)
+function ST.demo(legacyTutorial,chapterTutorial)
     local c,err=ST.newCampaign({
       title="The Lantern Road (Tutorial)",
       setting="Duskwood / Darkshire",
@@ -72,6 +72,13 @@ function ST.demo(legacyTutorial)
             assert(ST.saveSceneMeta(c,hut.id,{goal="Resolve the conflict in a way the players choose.",checks={calm.id,listen.id},npcs={c.npcs[3].id},encounters={e.id},objectives={o.id},reward="The courier's thanks; a negotiated reward."}))
             assert(ST.saveSceneMeta(c,ending.id,{goal="Invite the players to narrate the aftermath.",npcs={c.npcs[1].id},objectives={o.id}}))
         end
+    end
+    if chapterTutorial and ST.saveChapter then
+        ST.saveChapter(c,"The Missing Courier",c.activeChapter)
+        local investigation=assert(ST.saveChapter(c,"Footprints in the Fog"))
+        local finale=assert(ST.saveChapter(c,"The Silent Lantern"))
+        assert(ST.moveScenesToChapter(c,investigation.id,{tracks.id,light.id}))
+        assert(ST.moveScenesToChapter(c,finale.id,{hut.id,ending.id}))
     end
     return c
 end

@@ -1,0 +1,86 @@
+THE WAYWARD QUILL | 0.10 PAIRED CLIENT ALPHA
+Forever 0.10.0-forever.1 (interface 16001)
+Retail  0.10.0-retail.2  (interface 120107)
+
+PARITY
+The Lua source is identical between clients except for the version and
+edition configuration in Core.lua. Both contain the same campaign hub,
+chapters, personal bookmarks, STK4 backups, fresh playthroughs, minimap,
+optional TRP3 and CFT bridges and Extended quest workshop. TOC interface,
+title, version and install documentation are edition-specific. No
+Campfire Tales source or release was changed. The previously released
+ZIPs remain available. SavedVariables name and schema remain unchanged.
+
+CLIENT API
+Retail refuses messaging when the lockdown predicate is absent, unknown
+or restricted; addon messaging requires explicit success. Forever retains
+support for older clients without the predicate, legacy global addon
+messaging functions and successful nil send returns. On either client,
+a present lock that fails/is unknown or reports true refuses transmission.
+Registration must positively succeed or be confirmed by the applicable
+API. Scope checks, opt-in sheet consent, expiration and queued-data
+revalidation are shared. These differences are in the same source using
+the explicit edition configuration, rather than copied divergent models.
+
+EXTENDED CONTRACT REVIEW
+Verified upstream Total RP 3 Extended tagged release 2.3.7 includes both
+interfaces 120105 and 16001, schema 1063, the same five detached editor
+templates and native serializer/pipe-escape/compression/print codec.
+Core TRP3 tagged release 3.5.7 lists 120107 and 16001, and exposes
+Compression.compress through the native encoding API. Quill calls the
+installed codec, not its own. The earlier schema 1062 remains allowed.
+If any capability check or template/codec call fails, native export
+refuses safely and the plain-text build plan remains available.
+Extended is optional. No automatic native import, inventory modification,
+message, quest activation or security bypass. Native object import is
+manual and must be reviewed. Live tests remain required on both clients.
+
+Source references:
+https://www.curseforge.com/wow/addons/total-rp-3-extended/files/9546545
+https://github.com/Total-RP/Total-RP-3-Extended/blob/2.3.7/totalRP3_Extended/totalRP3_Extended.toc
+https://github.com/Total-RP/Total-RP-3-Extended/blob/2.3.7/totalRP3_Extended/Main.lua
+https://github.com/Total-RP/Total-RP-3-Extended/blob/2.3.7/totalRP3_Extended_Tools/List/List.lua
+https://github.com/Total-RP/Total-RP-3-Extended/blob/2.3.7/totalRP3_Extended_Tools/Campaign/Campaign.lua
+https://github.com/Total-RP/Total-RP-3-Extended/blob/2.3.7/totalRP3_Extended_Tools/Document/Document.lua
+https://github.com/Total-RP/Total-RP-3-Extended/blob/2.3.7/totalRP3_Extended_Tools/Items/Items.lua
+https://github.com/Total-RP/Total-RP-3-Extended/blob/2.3.7/totalRP3_Extended/Quest/QuestEffects.lua
+https://github.com/Total-RP/Total-RP-3/blob/3.5.7/totalRP3/Core/Compression.lua
+https://github.com/Total-RP/Total-RP-3/blob/3.5.7/totalRP3/Core/EncodingUtil.lua
+
+TESTS
+16 offline suites per edition, plus one paired-edition test. Models,
+mock UI and caret/minimap, readiness transport, CFT permission bridge
+against corresponding decoder, optional TRP3, malformed/capacity input,
+STK4 chapter migration and remap, fresh run independence, and Extended
+detached templates and simulated native codec. Client-specific API
+tests exercise unknown/secret/restricted state, legacy fallback in
+Forever and fail-closed Retail. Bidirectional transfers cover STK4
+campaigns (including active chapter/scene, completed chapter, flags,
+clues, session and history), STK3 module/encounter, WQS1/WQB1 sheet
+data, WQH1 handouts and native Extended build-plan parity.
+All source parsed; both ZIPs validated. Offline checks cannot substitute
+for actual game client layout, native runtime or multiplayer tests.
+
+LIVE PLAYTEST
+1. Back up the existing AddOns and WTF folders. Install the ZIP for the
+   correct game edition. /reload; verify gold minimap launcher.
+2. /quill gm > Prepare > Campaigns > Load tutorial. Rename group,
+   Resume, follow a branch, preview and resume chapters, verify the
+   checkpoint. Create a Fresh playthrough for a second group. Switch,
+   pause, reload and resume each. Existing records must survive.
+3. Export a private STK4 backup on one client, paste/import on the
+   other, verify chapter order, group, current scene, clues and flags.
+   STK4 requires 0.10 or greater. Never merge WTF folders.
+4. Player > My adventures: add/edit a local bookmark; no GM records.
+5. Test target and party/raid Ready Check with consent and decline.
+   Test ordinary chat confirmation. Verify no errors if unavailable.
+6. Extended: follow the bundled Mislaid Compass live tutorial with
+   optional TRP3 Extended 2.3.7 and tools installed. Verify asset,
+   Read, and manual Interact/finish in native Extended. Disable tools
+   and repeat preview; native export should refuse without errors.
+7. /quill status and first Lua error if any issue. Do not share private
+   playthrough backup, notes, or sheet data when reporting bugs.
+
+Deferred: published full-campaign format, synchronized player journal
+and invites, branching/conditional Extended automation and asset
+distribution. Personal bookmarks are local/manual. Both builds alpha.

@@ -1,5 +1,8 @@
-local _,ST=...
+local addonName,ST=...
+-- The packager replaces @project-version@ with the release tag.
 ST.version="@project-version@"
+-- Each edition's TOC names it in ## X-Edition: Retail or Forever.
+ST.edition=(C_AddOns and C_AddOns.GetAddOnMetadata or GetAddOnMetadata)(addonName,"X-Edition") or "Forever"
 ST.limits={campaigns=24,scenes=80,npcs=80,actors=40,recap=180,checks=60,encounters=30,modules=24,text=12000}
 function ST.safe(v) return not (issecretvalue and issecretvalue(v)) end
 function ST.trim(v)
@@ -15,11 +18,19 @@ function ST.clean(v,max)
     end
     return ST.trim(v)
 end
-function ST.plain(v) return type(v)=="string" and ST.safe(v) and v:gsub("|","||") or "" end
+function ST.plain(v) return ST.safe(v) and type(v)=="string" and v:gsub("|","||") or "" end
 function ST.call(fn,...)
-    if type(fn)~="function" then return nil end
+    if not ST.safe(fn) or type(fn)~="function" then return nil end
+    for i=1,select("#",...) do if not ST.safe(select(i,...)) then return nil end end
     local ok,a,b=pcall(fn,...)
     if ok and ST.safe(a) and ST.safe(b) then return a,b end
+end
+-- Retail requires a known-unlocked predicate. Forever also supports clients
+-- without that predicate; if it exists but fails or reports a lock, refuse.
+function ST.messagingRestricted()
+    local predicate=C_ChatInfo and C_ChatInfo.InChatMessagingLockdown
+    if ST.edition=="Forever" and ST.safe(predicate) and predicate==nil then return false end
+    return ST.call(predicate)~=false
 end
 function ST.now() return time() end
 function ST.print(s)
@@ -211,10 +222,8 @@ end
 ST.channels={"SAY","EMOTE","PARTY","RAID","GUILD"}
 local valid={SAY=true,EMOTE=true,PARTY=true,RAID=true,GUILD=true}
 function ST.channelAllowed(ch)
-    if not valid[ch] then return nil,"Choose a channel." end
-    if C_ChatInfo and C_ChatInfo.InChatMessagingLockdown then
-        if ST.call(C_ChatInfo.InChatMessagingLockdown)~=false then return nil,"Chat is restricted right now." end
-    end
+    if not ST.safe(ch) or type(ch)~="string" or not valid[ch] then return nil,"Choose a channel." end
+    if ST.messagingRestricted() then return nil,"Chat is restricted or unavailable right now." end
     if ch=="PARTY" and ST.call(IsInGroup)~=true then return nil,"You are not in a party." end
     if ch=="RAID" and ST.call(IsInRaid)~=true then return nil,"You are not in a raid." end
     if ch=="GUILD" and ST.call(IsInGuild)~=true then return nil,"You are not in a guild." end
@@ -257,7 +266,7 @@ function ST.sendPassage(text,ch)
     if not ok then return nil,err end
     if not ST.safe(text) or type(text)~="string" or text=="" or #ST.plain(text)>240 or text:find("[\r\n]") then return nil,"Invalid or overlong passage." end
     local fn=(C_ChatInfo and C_ChatInfo.SendChatMessage) or SendChatMessage
-    if not fn then return nil,"Chat API unavailable." end
+    if not ST.safe(fn) or type(fn)~="function" then return nil,"Chat API unavailable." end
     local success,result=pcall(fn,ST.plain(text),ch)
     if not success or not ST.safe(result) or result==false or (type(result)=="number" and result~=0) then return nil,"Chat was refused." end
     return true
