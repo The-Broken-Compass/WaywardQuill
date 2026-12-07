@@ -1,0 +1,28 @@
+THE WAYWARD QUILL | v0.9.5 FOREVER
+Navigation hotfix
+
+Reported in v0.9.4: GM tools and the Player section tabs did not
+respond to clicks in the native client.
+
+Changes:
+- Buttons explicitly enable mouse clicks and register LeftButtonUp.
+- Navigation has dedicated elevated frame levels, below visible modals.
+- Window dragging is confined to the title strip.
+- Dirty tracking uses the native userInput event flag; hidden
+  edit boxes and programmatic updates cannot create a false draft.
+- Modal blocker only accepts clicks while an actual dialog is visible.
+  Root hide/show and closing dialogs synchronize the blocker.
+- Navigation still protects actual unsaved user edits.
+- A render exception releases the painting guard and reports an error.
+- Direct Player shortcuts: /quill quick, /quill sheets, /quill handouts,
+  /quill readiness. /quill gm remains available.
+- /quill status provides diagnostic state without exported player data.
+
+Tests:
+All 12 offline suites, including native-style event simulation,
+navigation hit-testing, frame-level checks, click registration,
+modal blocking/release, root close/reopen, keyboard shortcuts and
+existing draft/record/privacy/transfer/ready-check regression tests.
+All addon Lua files syntax checked and closure upvalue counts checked.
+Native Forever UI still needs a live retest; the exact live-client
+cause of the reported click failure was not independently observed.

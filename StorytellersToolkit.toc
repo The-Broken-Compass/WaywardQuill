@@ -1,0 +1,24 @@
+## Interface: 16001
+## Title: The Wayward Quill
+## Notes: A Storyteller's Toolkit. Not every road is charted. Not every story is written.
+## Version: 0.9.5
+## OptionalDeps: totalRP3, CampfireTales
+## SavedVariables: StorytellersToolkitDB
+## IconTexture: Interface\Icons\INV_Misc_Book_09
+Core.lua
+Dice.lua
+Roleplay.lua
+Backup.lua
+Content.lua
+Adventure.lua
+JSON.lua
+Packages.lua
+Player.lua
+TRPBridge.lua
+Ready.lua
+Interop.lua
+Generators.lua
+Demo.lua
+Editor.lua
+Director.lua
+UI.lua

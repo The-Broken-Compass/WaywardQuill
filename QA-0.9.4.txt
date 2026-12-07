@@ -1,0 +1,99 @@
+THE WAYWARD QUILL | FOREVER v0.9.4
+FUNCTIONAL AUDIT AND REGRESSION REPORT
+
+Release scope: World of Warcraft Forever, Interface 16001.
+No changes to Campfire Tales, Retail, or TRP3 Extended.
+The existing SavedVariables name, addon folder, slash commands,
+STK3/WQS1/WQB1 formats and WQREADY1 protocol are unchanged.
+
+PLAYER-FIRST EXPERIENCE
+- Fresh login/reload: compact 760 x 680 Player workspace, Quick play.
+- Direct Quick play, Optional sheets, Handout inbox, Readiness tabs.
+- Paged Saved notes/sheets/handouts picker, explicit New.
+- GM tools expands to 980 x 720; return to Player to collapse.
+- Last GM page/selection and player records retained within session.
+- Unsaved edits block role, record and page switching; no GM records
+  are displayed in Player mode.
+- Separate local roll result avoids overwriting a saved/unsaved note.
+- Full journal rejects new entries rather than deleting an old note.
+- Empty states, active-tab highlights, disabled unavailable actions,
+  visible tutorial and consistent current version in header.
+- Player-side TRP3 toggle; no campaign needed for player functions.
+
+STORYTELLER EXPERIENCE
+- Guided tutorial prominent in Campaigns; Open Run shortcut.
+- Run asset category picker and useful empty/paging states.
+- Default NPC dialogue available without custom topic cues.
+- Locked conditional topics remain hidden.
+- Inactive encounter controls disabled in Run.
+- Public text and private content remain separated; manual channel
+  confirmation and individual passage sending are unchanged.
+- Readiness/card redraws delayed while a draft/dialog is open.
+- Reusable frequently opened handout, approval and NPC cue dialogs.
+- Character cards avoid reconstructing the same cached list multiple
+  times during one draw.
+
+DATA AND TRANSPORT HARDENING
+- Ready sharing is revoked when a designated sheet is saved in the
+  model, not just when saved through the UI.
+- A linked sheet cannot be approved for the wrong active profile.
+- Profile switches update displayed eligibility without losing edits.
+- Failed first ready status response rolls back queued sheet chunks.
+- Temporarily failed chunks retry only within expiration, scope and
+  approved consent. Stale/out-of-scope prompts/replies refuse sending.
+- Invalid/stale TRP3 associations are cleaned on initialization.
+- Optional identity and icon included in import preview.
+- Private manual-character card note prefixes remap with actor IDs
+  during full campaign copy restore.
+- Wrapped text height measurement uses a bounded native measurement
+  when exposed, with fallback; changing a record resets scrolling.
+
+OFFLINE TEST RESULTS
+All 12 suites passed after the changes:
+  model           campaign, scenes, cast, encounter, recap, tutorial
+  backup          private backup, references, public exclusion
+  dice            syntax, ranges, deterministic outcomes and DCs
+  chat            safe channel check and explicit public passages
+  editor          UTF-8 cursor positioning and wrapped-text layout
+  packages        legacy and current import/export and isolation
+  advanced        freeform/checks, cues, flags, handouts, CFT permissions
+  ready           two-client simulated add-on message transport
+  sheet_transfers portable private/shareable exports, backups, restore
+  trp_bridge      named profiles, no-TRP fallback, cards and consent
+  ui              mocked native widget handlers; layout button bounds;
+                  role highlighting, draft protection, reusable dialogs
+  hardening       250 truncated transfers, zero partial writes; ready
+                  failure/retry/scope, consent, remapped card notes,
+                  and note-library capacity safety
+
+All addon Lua files pass syntax checks and conservative closure
+upvalue count checks (60 maximum). The advanced renderer was split
+by page to avoid oversized closures. Archive integrity verified.
+Offline tests use mocked game APIs and Lua execution. They do NOT
+certify real WoW rendering, text measurements, native popup behavior,
+TRP3 profile availability, or actual party/raid message delivery.
+
+LIVE TEST PRIORITIES
+1. Fresh login and /quill: compact view and friendly onboarding.
+   Confirm text and buttons fit at your normal game UI scale and at
+   a smaller scale. Switch to GM tools, then back, repeatedly.
+2. As a player with no addon dependencies, save a note, start editing
+   it, roll dice and verify the draft remains intact. Verify sheet
+   and dice features are optional. Try role switches with a draft.
+3. Run The Lantern Road tutorial as storyteller. Use direct asset
+   picker, regular NPC dialogue, conditional cues, freeform checks,
+   scene branches, fictional turns and manual narration.
+4. Test handout preview/decline/accept, sheet backup/import and
+   native editor scrolling using long text and non-ASCII characters.
+5. With two or more players, test ready check/private/no sheet/
+   opt-out/decline and specifically TRP3 profile change during
+   transfer. Use outside restricted combat/instance contexts.
+6. Export and restore a campaign with private character notes; make
+   sure original campaign and restored copy remain independent.
+7. Test Campfire Tales optional bridge and permission filters on
+   the actual client. Verify no public chat is sent without approval.
+
+If reporting a bug, include game/client, addon version, reproduction
+steps, expected vs actual result, and the first Lua error if present
+(/console scriptErrors 1, then /reload). No private profile data is
+needed to report a bug.
