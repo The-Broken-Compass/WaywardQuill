@@ -2,6 +2,7 @@ package-as: StorytellersToolkit
 
 # README.txt, PackageFormat.md and Examples/ ship with the addon: players read them in game folders.
 ignore:
+  - "*.zip"
   - README.md
   - CHANGELOG.md
   - docs
