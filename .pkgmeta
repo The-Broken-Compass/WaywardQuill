@@ -1,0 +1,16 @@
+package-as: StorytellersToolkit
+
+# README.txt, PackageFormat.md and Examples/ ship with the addon: players read them in game folders.
+ignore:
+  - README.md
+  - CHANGELOG.md
+  - docs
+  - scripts
+  - .github
+  - .editorconfig
+  - .gitattributes
+  - .gitignore
+  - .luacheckrc
+  - .pkgmeta
+  - .vscode
+  - .idea
