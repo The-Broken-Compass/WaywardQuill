@@ -6,6 +6,7 @@
 ## SavedVariables: StorytellersToolkitDB
 ## IconTexture: Interface\AddOns\StorytellersToolkit\Media\QuillIcon.tga
 ## X-Edition: Forever
+## X-Curse-Project-ID: 1856653
 
 Core.lua
 Dice.lua
