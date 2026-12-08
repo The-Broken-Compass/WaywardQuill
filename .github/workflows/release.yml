@@ -12,7 +12,6 @@ jobs:
     uses: The-Broken-Compass/.github/.github/workflows/addon-release.yml@main
     with:
       github-release: true
-      # set once the CurseForge project exists
-      curse-id: ''
+      curse-id: '1856653'
     secrets:
       CF_API_KEY: ${{ secrets.CF_API_KEY }}

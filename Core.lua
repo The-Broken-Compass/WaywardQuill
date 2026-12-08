@@ -1,6 +1,6 @@
 local addonName,ST=...
--- The packager replaces @project-version@ with the release tag.
-ST.version="@project-version@"
+-- The packager replaces @project-version@ with the release tag; the UI adds its own "v".
+ST.version=("@project-version@"):gsub("^v","")
 -- Each edition's TOC names it in ## X-Edition: Retail or Forever.
 ST.edition=(C_AddOns and C_AddOns.GetAddOnMetadata or GetAddOnMetadata)(addonName,"X-Edition") or "Forever"
 ST.limits={campaigns=24,scenes=80,npcs=80,actors=40,recap=180,checks=60,encounters=30,modules=24,text=12000}
