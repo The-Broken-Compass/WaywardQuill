@@ -6,8 +6,8 @@ The Wayward Quill is a local-first roleplaying toolkit for World of Warcraft. Th
 
 No dice, character sheet, initiative or shared ruleset is required. Everything is stored on your own machine, and nothing private is sent without your say-so.
 
-
 Download it from [CurseForge](https://www.curseforge.com/projects/1856653): one zip works on both WoW: Forever and Retail.
+
 Part of The Broken Compass collection.
 
 ## Game versions
