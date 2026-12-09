@@ -1,5 +1,5 @@
 ## Interface: 120107
-## Title: The Wayward Quill (Retail)
+## Title: The Wayward Quill
 ## Notes: A Storyteller's Toolkit. Not every road is charted. Not every story is written.
 ## Version: @project-version@
 ## OptionalDeps: totalRP3, totalRP3_Extended, totalRP3_Extended_Tools, CampfireTales

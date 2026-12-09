@@ -26,7 +26,8 @@ No dice, character sheet, initiative, combat or shared ruleset is required.
 
 INSTALL & UPGRADE
 1. Close WoW and back up your addon and WTF folder if upgrading.
-2. Extract the ZIP into World of Warcraft\_forever_\Interface\AddOns\n   (Forever) or World of Warcraft\_retail_\Interface\AddOns\ (Retail).
+2. Extract the ZIP into World of Warcraft\_forever_\Interface\AddOns\
+   (Forever) or World of Warcraft\_retail_\Interface\AddOns\ (Retail).
    The result should be StorytellersToolkit\StorytellersToolkit_Camelot.toc
    and StorytellersToolkit\StorytellersToolkit_Mainline.toc. Delete any
    older StorytellersToolkit\StorytellersToolkit.toc left from 0.10 or earlier.
