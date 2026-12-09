@@ -3,7 +3,7 @@ local _,ST=...
 function ST.buildExtendedUI(U,page)
     local a,lab=U.action,U.label
     local function modal(w,h,name) local m=U.modal(w,h,name); U.registerModal(m); return m end
-    local menu=modal(675,400,"Extended quest workshop")
+    local menu=modal(675,462,"Extended quest workshop")
     local status=lab(menu,"",16,-43,"GameFontHighlight"); status:SetWidth(640)
     local preview=modal(730,540,"Review Extended creation")
     local previewText=U.scrollBox(preview,16,-75,698,360,ST.backupLimit,true,true)
@@ -52,6 +52,40 @@ function ST.buildExtendedUI(U,page)
         U.showModal(edit); editType=kind
         editLabel:SetText(kind=="Document" and "A readable inventory item with a paged document." or "A simple roleplay inventory item with no effects.")
     end
+    local npc=modal(730,570,"Prepare NPC customization")
+    local npcInfo=lab(npc,"Existing game NPC ID is needed for native export. Leave blank for a manual plan.",16,-43,"GameFontHighlightSmall")
+    npcInfo:SetWidth(698)
+    local function field(caption,x,y,w,max)
+        lab(npc,caption,x,y,"GameFontHighlightSmall"); return U.box(npc,x+5,y-17,w-5,25,max,false)
+    end
+    local npcName=field("RP name",16,-73,342,100)
+    local npcID=field("Game NPC ID (optional)",372,-73,342,12)
+    local target=a(npc,"Use target ID",574,-71,140,function()
+        local id,e=ST.extendedTargetNPCID()
+        if id then U.setBox(npcID,id) else npcInfo:SetText(ST.plain(e)) end
+    end)
+    target:SetHeight(20)
+    local npcRole=field("Title / role",16,-128,342,150)
+    local npcIcon=field("Icon filename or texture ID (optional)",372,-128,342,100)
+    lab(npc,"PUBLIC description (tooltip)",16,-188,"GameFontHighlightSmall")
+    local npcDesc=U.scrollBox(npc,16,-206,698,126,12000,false,true)
+    lab(npc,"PUBLIC dialogue (manual cutscene plan only)",16,-346,"GameFontHighlightSmall")
+    local npcDialogue=U.scrollBox(npc,16,-364,698,130,12000,false,true)
+    a(npc,"Preview NPC",16,-521,342,function()
+        local spec,e=ST.extendedNPC(npcName:GetText(),npcRole:GetText(),npcDesc:GetText(),npcDialogue:GetText(),npcID:GetText(),npcIcon:GetText())
+        if not spec then npcInfo:SetText(ST.plain(e)); return end
+        review(spec)
+    end)
+    a(npc,"Cancel",372,-521,342,function() npc:Hide() end)
+    npc:HookScript("OnHide",function() for _,e in ipairs({npcName,npcID,npcRole,npcIcon,npcDesc,npcDialogue}) do e:ClearFocus() end end)
+    local function newNPC(r)
+        U.showModal(npc)
+        npcInfo:SetText("Existing game NPC ID is needed for native export. Leave blank for a manual plan.")
+        U.setBox(npcName,r and r.title or ""); U.setBox(npcRole,r and r.role or "")
+        U.setBox(npcDesc,r and r.description or ""); U.setBox(npcDialogue,r and r.dialogue or "")
+        U.setBox(npcID,""); U.setBox(npcIcon,"")
+    end
+    local questAssetContext
     local function quest(module,linear)
         local c=U.camp()
         if not c then U.inform("Select a campaign first."); return end
@@ -67,17 +101,38 @@ function ST.buildExtendedUI(U,page)
         if not c or #c.handouts==0 then U.inform("Save a handout first."); return end
         U.choose(c.handouts,nil,function(r) review(ST.extendedHandout(c,r.id)) end)
     end)
-    lab(menu,"QUEST DRAFTS | Map scenes, objectives and handouts",16,-190,"GameFontNormalLarge")
-    a(menu,"Campaign quest draft",16,-218,310,function() quest(false,false) end)
-    a(menu,"Module quest draft",348,-218,310,function() quest(true,false) end)
-    lab(menu,"LINEAR MANUAL QUEST | Only unbranched scenes, Interact to advance",16,-266,"GameFontHighlightSmall")
-    a(menu,"Linear from campaign",16,-290,310,function() quest(false,true) end)
-    a(menu,"Linear from module",348,-290,310,function() quest(true,true) end)
-    lab(menu,"Review all public content. Branches, NPC bindings, rewards and dice remain manual.",16,-333,"GameFontHighlightSmall")
-    a(menu,"Close",16,-358,642,function() menu:Hide() end)
-    a(page.right,"Extended quest workshop",15,-456,315,function()
-        if not U.allow() then return end
-        local _,msg=ST.extendedStatus(); status:SetText(ST.plain(msg)); U.showModal(menu)
+    a(menu,"New NPC customization",16,-175,310,function()
+        local q=questAssetContext
+        newNPC(q and q.giver~="" and {title=q.giver,role="Quest giver",dialogue=q.dialogue} or nil)
     end)
-    lab(page.right,"Optional: build RP items, documents and quests.",345,-460,"GameFontHighlightSmall")
+    a(menu,"Convert saved cast",348,-175,310,function()
+        local c=U.camp()
+        if not c or #c.npcs==0 then U.inform("Save a cast member first, or create a new NPC."); return end
+        U.choose(c.npcs,nil,function(r)
+            newNPC({title=r.title,role=r.role,dialogue=r.dialogue})
+            npcInfo:SetText("Saved cast name and public dialogue loaded. Write a new public description; GM reference is excluded.")
+        end)
+    end)
+    a(menu,"Quest handout as item",16,-212,642,function()
+        local q=questAssetContext
+        if not q or q.handout=="" then U.inform("Choose a quest with a saved handout, or create a new item."); return end
+        review(ST.extendedAsset("Document",q.handoutTitle,q.handout,""))
+    end)
+    lab(menu,"QUEST DRAFTS | Map scenes, objectives and handouts",16,-257,"GameFontNormalLarge")
+    a(menu,"Campaign quest draft",16,-282,310,function() quest(false,false) end)
+    a(menu,"Module quest draft",348,-282,310,function() quest(true,false) end)
+    lab(menu,"LINEAR MANUAL QUEST | Only unbranched scenes, Interact to advance",16,-326,"GameFontHighlightSmall")
+    a(menu,"Linear from campaign",16,-348,310,function() quest(false,true) end)
+    a(menu,"Linear from module",348,-348,310,function() quest(true,true) end)
+    lab(menu,"Review all public content; verify NPC IDs. Branches, dialogue and rewards remain manual.",16,-390,"GameFontHighlightSmall")
+    a(menu,"Close",16,-420,642,function() menu:Hide() end)
+    local function open(q)
+        questAssetContext=q
+        local _,msg=ST.extendedStatus(); status:SetText(ST.plain(msg)); U.showModal(menu)
+    end
+    a(page.right,"Extended quest workshop",15,-456,315,function()
+        if U.allow() then open(nil) end
+    end)
+    lab(page.right,"Optional: build RP items, NPCs, documents and quests.",345,-460,"GameFontHighlightSmall")
+    return {open=open,newNPC=newNPC,review=review}
 end

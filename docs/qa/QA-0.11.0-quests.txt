@@ -1,0 +1,71 @@
+THE WAYWARD QUILL | QUEST DESIGNER 0.11.0 ALPHA
+Forever 0.11.0-forever.1 / 16001
+Retail 0.11.0-retail.1 / 120107
+Separate installations and SavedVariables. CFT 0.2.10 bridge is optional.
+
+NATIVE CLIENT ACCEPTANCE (repeat on both builds)
+1. Back up WTF and install the matching ZIP. /reload. /quill starts in
+   compact Player with no quest/GM content. /quill quests opens GM
+   Quest Designer without requiring an existing campaign. Header
+   and /quill status show 0.11.0. Check tab buttons and minimap.
+2. Guided tutorial > Load sample quest, inspect the readiness checklist.
+   Review & playtest > Start / restart > Begin quest. Complete each
+   objective. Restart, choose Alternate and test both endings. Nothing
+   sends or changes campaign/Player state unless explicitly requested.
+3. + New: name a quest, write a hook (two or more paragraphs), Save &
+   objectives. Create Talk and Investigate objectives. Each needs a name
+   and public task; set optional notes. Add optional Choice objective.
+   Freeform needs no dice. Test External/manual, Local dice 2d6+1 with
+   DC 8, optional skip/alternate, forward route to later objective.
+   Reject invalid dice, backward route and deletion of a linked step.
+   Shift-click, double-click, drag forward/backward, cut/copy/paste,
+   wheel/edge scrolling in every new multiline editor. Save each step.
+4. Save & details: creator/NPC/dialogue, success/alternate ending,
+   optional handout, prerequisites and private GM notes. Save. Reopen
+   quest, /reload, verify saved content, objective order and routes.
+   Draft switching should be guarded. Review/preview is read-only;
+   actual authoring fields remain editable.
+5. Export WQQ1. Import quest > Preview import must display readable
+   hook, objective routes and GM content; Cancel no change. Confirm
+   creates a separate copy, including valid source credit. Test corrupt
+   package, unknown permission, capacity and draft import. Cross-edition
+   file copy, NOT a shared WTF folder.
+6. With CFT installed, save or learn a Public tale and Retelling rumor,
+   an Anonymous entry, and Personal/Confidential/Private examples.
+   From CFT searches title/place/author; filter Tale/Rumor, preview,
+   cancel, create a draft. Restricted/inbox entries do not appear.
+   Recheck permission on confirmation. Preserve permitted story credit
+   and only allowed content; notes, trails, names of anonymous sources
+   and lineage IDs never imported. Three editable suggestions; add
+   an ending. With CFT absent, manual quest and tutorial still work.
+7. Build into campaign > Export STK3 module, verify prior Packages
+   importer can add the module independently. Build > New adventure
+   opens Run with intro, objective scenes, endings, linked objectives,
+   check(s), cast and handout. Play both routes, save/stop, /reload,
+   resume. Existing scenario/turn/roster/session unaffected.
+8. Build > Add to campaign chapter: choose an existing campaign with
+   previous progress and a non-active chapter. Confirm independent
+   module/assets appear in that chapter; old scene bookmark, active
+   encounter and recap unchanged. Run when you choose, not on import.
+9. Optional Extended draft: with no Extended, build plan works and
+   native export refuses safely. With supported Extended/tools, review
+   copy and perform manual native import. Source credit present,
+   public steps/documents correct, GM secrets absent. Configure native
+   branches and rewards manually; no automatic activation.
+10. Live group test: one GM with Quill and one or more ordinary chat
+    players, optionally one Quill player and one TRP3/Extended player.
+    Run the tutorial or your own two-to-four-step quest; include a
+    diceless scene, optional roll and improvised choice. Confirm channel
+    before each first narration; stop/resume and verify no leak of GM
+    notes. Retest previous readiness, sheet and handout workflows.
+
+OFFLINE QA
+Model and mocked UI regression cover WQQ1 graph validation and copies,
+source permissions and revalidation, optional/local dice and manual
+branches, sample, new/append materialization, chapter/active-state
+preservation, capacity, native Extended API contract, shared editor
+parity, existing package/Player/messaging and minimap suites. Actual
+native mouse delivery/clipboard, client layout, multiplayer messaging
+and Extended import require live validation. Report edition/version,
+exact steps, expected/actual, /quill status and first Lua error when
+available. Never post private GM or Player exports in bug reports.

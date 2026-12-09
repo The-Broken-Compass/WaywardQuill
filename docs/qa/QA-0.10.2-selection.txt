@@ -1,0 +1,44 @@
+THE WAYWARD QUILL | 0.10.2 MULTILINE EDITOR HOTFIX
+Forever 0.10.2-forever.1 (interface 16001)
+Retail  0.10.2-retail.1  (interface 120107)
+
+SCOPE
+Reported regression: mouse drag selection still fails on the four Player >
+Optional sheets fields. All editable scrollBox controls now use a transparent
+viewport-sized mouse surface above the EditBox, independent of native
+EditBox mouse callbacks and caret blinking. It does not cover the scrollbar.
+Selection remains an actual native EditBox range; WoW handles the clipboard.
+Click places the cursor; Shift-click extends the range; double-click selects
+a word. Wheel and drag-edge scrolling are preserved. Read-only and hidden
+editors do not capture input. No data, protocol or saved-variable changes.
+The Campfire Tales source and packages are untouched.
+
+LIVE ACCEPTANCE TEST
+1. Back up the WTF folder. Close WoW, install the correct edition ZIP,
+   log in and /reload. Confirm /quill status shows 0.10.2.
+2. Open Player > Optional sheets > + New. Enter "The lantern burns brightly."
+   in each of the four multiline fields: Personal notes, Attributes /
+   abilities (free text), Inventory / belongings, Conditions / clocks /
+   resources. Click between letters, then hold left mouse and drag over
+   "lantern". The highlight stays after release and Ctrl+C copies lantern.
+   /quill status should show "editor mouse: released 7 bytes" after release.
+3. Try selecting right-to-left, across wrapped lines, double-clicking a
+   word, Shift-clicking, Ctrl+A, Ctrl+X, Ctrl+V and typing over a selection.
+   Verify data changes only on edit, not selecting/copying.
+4. Paste multiple lines until a field scrolls. Use wheel and scrollbar.
+   Drag above/below viewport, release outside, change fields or hide the
+   window. Selection and caret must remain aligned; no stuck drag.
+5. Save, reopen and verify all four fields contain intended text. Repeat in
+   Quick play, GM text fields, handouts, and transfer dialog. Read-only
+   previews stay locked. Perform independently on Forever and Retail.
+
+OFFLINE REGRESSION
+The UI simulation now routes mouse input exclusively through each actual
+editor's new viewport surface (not EditBox scripts), with assertions for all
+four reported fields, native HighlightText ranges, keyboard replacement
+model, double/Shift-click, wheel, wrapped and UTF-8 lines, scaled selection,
+outside release, cancellation, modal/navigation and draft boundaries.
+True game-client event delivery, rendering, selection layout and system
+clipboard still require live verification. If a field fails, send version,
+field, exact reproduction steps, /quill status mouse result, and any Lua
+error. No actual text content is included in the editor mouse status.

@@ -40,6 +40,11 @@ When upgrading, overwrite the `StorytellersToolkit` folder and leave `WTF` alone
 | `/quill ready` | Open the GM Ready Check |
 | `/quill adventures` | Open the GM adventure hub |
 | `/quill myadventures` | Open your adventure bookmarks in Player |
+| `/quill quests` | Open the Quest Designer |
+| `/quill builder` | Open the Campaign Builder |
+| `/quill journal` | Open the Adventure Journal |
+| `/quill publish` | Write a public update for your group |
+| `/quill horizon` | Open the selected record's illustrations in Quiet Horizon |
 | `/quill minimap show`, `hide`, `reset` | Show, hide or reset the minimap button |
 | `/quill status` | Print the current page, draft flag and open dialog, for bug reports |
 | `/quill help` | List the commands |
@@ -53,10 +58,11 @@ When upgrading, overwrite the `StorytellersToolkit` folder and leave `WTF` alone
 
 ## Optional addons
 
-Both are optional. The Wayward Quill works on its own.
+All of these are optional. The Wayward Quill works on its own.
 
 - **Total RP 3.** Quill reads cached profile names and details to fill in character cards, encounter targets and new character sheets. It never edits TRP3 profiles, requests profiles from other players or sends extra messages. Turn it off under Player > Readiness or on the Campaigns page.
-- **Campfire Tales.** Quill can read tales marked Public, Retelling or Anonymous to use as private adventure hooks, and can turn a session's public recap into a Campfire Tales backup page that you paste in yourself. It never writes to Campfire Tales or reads private entries.
+- **Campfire Tales.** Quill can read tales marked Public, Retelling or Anonymous to use as private adventure hooks, and can turn a session's public recap into a Campfire Tales backup page that you paste in yourself. With Campfire Tales 0.2.11 or later the two link up: a tale can become a quest draft, and a quest's public recap can go back as a Private Campfire Tales draft that you review and save. Quill never saves into your journal for you and never reads private entries.
+- **Quiet Horizon.** With Quiet Horizon 0.5.1 or later, `/quill horizon` opens the illustrations linked to the selected campaign, quest, scene, encounter or module. Nothing else crosses over.
 
 ## Sharing content
 

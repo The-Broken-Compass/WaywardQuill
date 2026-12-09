@@ -1,0 +1,32 @@
+THE WAYWARD QUILL | 0.10.1 SHARED EDITOR HOTFIX
+Forever 0.10.1-forever.1 (interface 16001)
+Retail  0.10.1-retail.1  (interface 120107)
+
+SCOPE
+The same UI.lua and Editor.lua changes run in both clients. All editable
+scrolling text fields (personal notes, sheets, GM forms, editable dialogs
+and transfer text) now track pointer drag from its anchored byte offset.
+Ranges use native EditBox HighlightText, not a painted selection. Single
+line inputs retain native selection with mouse motion enabled and a
+contrasting highlight. Keyboard clipboard shortcuts remain native.
+Read-only previews stay disabled. Focus loss, hide, text replacement and
+read-only transitions cancel the pointer gesture. Pointer exit scrolls
+the viewport at bounded speed; mouse-up polling handles release outside.
+Layout is measured lazily and cached to avoid building every row of a
+large import/export field just to select its first words.
+
+TEST STATUS
+All sixteen offline suites pass separately in each edition. Editor
+tests cover UTF-8 offsets, wrapping, empty input, large (200,000-byte)
+layout and cache behavior. The UI mock exercises forward/reverse
+selection, explicit lines and wrapped rows, selected byte contents,
+simulated clipboard replacement, ordinary native clicks/modifiers,
+container routing, non-default scale, auto-scroll in both directions,
+external release, mid-drag text changes, focus loss, hide, read-only
+state, draft safety, character sheets and transfer editor. The paired
+STK3/STK4, WQS1/WQB1, WQH1 and Extended parity suite passes. No changes
+to campaign models, saved variables, package formats, or Campfire Tales.
+
+Live game testing remains required to verify actual native selection
+rendering, clipboard behavior and wrapped text geometry on both clients.
+See the README live test checklist. Earlier QA documents are historical.

@@ -30,6 +30,8 @@ local function box(parent,x,y,w,h,max,multi)
     e:SetMaxLetters(max) e:SetMultiLine(multi or false)
     e:SetBlinkSpeed(0.5) e:EnableMouse(true)
     if e.SetMouseClickEnabled then e:SetMouseClickEnabled(true) end
+    if e.SetMouseMotionEnabled then e:SetMouseMotionEnabled(true) end
+    if e.SetHighlightColor then e:SetHighlightColor(.24,.48,.76,.72) end
     e:SetScript("OnEscapePressed",function(self) self:ClearFocus() end)
     if not multi then e:SetScript("OnEnterPressed",function(self) self:ClearFocus() end) end
     return e
@@ -41,9 +43,12 @@ local function panel(parent,x,y,w,h)
     p:SetBackdropColor(.075,.105,.12,1) p:SetBackdropBorderColor(.22,.31,.34,1)
     return p
 end
--- Native EditBox handles click placement, selection, deletion and keyboard editing.
--- The extra caret is only visual; it never takes mouse or keyboard input.
+-- Native EditBox handles keyboard editing and the actual selection/clipboard.
+-- A separate viewport-sized pointer surface owns mouse gestures. It
+-- never scrolls with the EditBox, and never covers the scrollbar.
+-- The underlying native EditBox still handles keyboard and clipboard.
 local function scrollBox(parent,x,y,w,h,max,readOnly,clickNavigation)
+    clickNavigation=clickNavigation or not readOnly
     local p=panel(parent,x,y,w,h)
     local s=CreateFrame("ScrollFrame",nil,p,"UIPanelScrollFrameTemplate")
     s:SetPoint("TOPLEFT",8,-7) s:SetPoint("BOTTOMRIGHT",-27,7)
@@ -54,6 +59,7 @@ local function scrollBox(parent,x,y,w,h,max,readOnly,clickNavigation)
     e:SetJustifyH("LEFT") e:SetJustifyV("TOP")
     e:SetTextInsets(padX,padX,padY,padY)
     e:SetBlinkSpeed(0.5)
+    if e.SetHighlightColor then e:SetHighlightColor(.24,.48,.76,.72) end
     e:SetAltArrowKeyMode(false)
     e:EnableMouse(not readOnly)
     e:SetPoint("TOPLEFT",s,"TOPLEFT",0,0)
@@ -71,6 +77,25 @@ local function scrollBox(parent,x,y,w,h,max,readOnly,clickNavigation)
     local insetX,insetY=padX,-padY
     local blinking,phase,elapsed=false,true,0
     local layout,layoutText,layoutWidth,measureFont
+    local press,lastClick
+    local selectionAnchor,selectionEnd,applyingRange
+    local surface
+    if clickNavigation then
+        -- Do not parent this to the scroll child: the hit target must stay
+        -- fixed in the visible viewport even when the text scrolls.
+        surface=CreateFrame("Frame",nil,p)
+        surface:SetAllPoints(s)
+        surface:SetFrameLevel(e:GetFrameLevel()+1)
+        surface:EnableMouse(true)
+        if surface.SetMouseClickEnabled then surface:SetMouseClickEnabled(true) end
+        if surface.SetMouseMotionEnabled then surface:SetMouseMotionEnabled(true) end
+        surface:EnableMouseWheel(true)
+        e.selectionSurface=surface
+    end
+    local function cancelDrag()
+        press=nil
+        if surface then surface:SetScript("OnUpdate",nil) end
+    end
     local measuring=clickNavigation and p:CreateFontString(nil,"ARTWORK") or nil
     local heightMeasure=p:CreateFontString(nil,"ARTWORK")
     heightMeasure:SetFontObject("ChatFontNormal"); heightMeasure:SetWidth(w-35-2*padX); heightMeasure:SetWordWrap(true); heightMeasure:Hide()
@@ -84,7 +109,7 @@ local function scrollBox(parent,x,y,w,h,max,readOnly,clickNavigation)
         local glyphs=#(text:gsub("[\128-\191]",""))
         return glyphs*(select(2,e:GetFont()) or 13)*.5
     end
-    local function getLayout()
+    local function getLayout(throughRow)
         local text=e:GetText()
         local width=math.max(1,e:GetWidth()-padX*2)
         local path,size,flags=e:GetFont()
@@ -94,12 +119,12 @@ local function scrollBox(parent,x,y,w,h,max,readOnly,clickNavigation)
             measureFont=fontKey layout=nil
         end
         if not layout or layoutText~=text or layoutWidth~=width then
-            layout=ST.editorLayout(text,width,measure)
+            layout=ST.editorLayoutBuilder(text,width,measure)
             layoutText=text layoutWidth=width
         end
-        return layout
+        return layout(throughRow)
     end
-    local function pointer()
+    local function pointer(outside)
         if not GetCursorPosition then return end
         local mouseX,mouseY=ST.call(GetCursorPosition)
         if type(mouseX)~="number" or type(mouseY)~="number" then return end
@@ -107,8 +132,8 @@ local function scrollBox(parent,x,y,w,h,max,readOnly,clickNavigation)
         local left,top=s:GetLeft(),s:GetTop()
         if not left or not top or not scale or scale<=0 then return end
         local px,py=mouseX/scale-left,top-mouseY/scale
-        if px<0 or py<0 or px>s:GetWidth() or py>s:GetHeight() then return end
-        return px,py+(s:GetVerticalScroll() or 0),mouseX,mouseY
+        if not outside and (px<0 or py<0 or px>s:GetWidth() or py>s:GetHeight()) then return end
+        return px,py,mouseX,mouseY
     end
     local cursorEvents=0
     local function updateCaret()
@@ -144,6 +169,8 @@ local function scrollBox(parent,x,y,w,h,max,readOnly,clickNavigation)
         updateHitRect()
     end
     local function stopBlink()
+        cancelDrag()
+        lastClick=nil selectionAnchor=nil selectionEnd=nil
         blinking=false elapsed=0 phase=false
         e:SetScript("OnUpdate",nil)
         caret:Hide()
@@ -163,9 +190,16 @@ local function scrollBox(parent,x,y,w,h,max,readOnly,clickNavigation)
     end
     function e:SetEditorReadOnly(value)
         readOnly=value and true or false
+        if surface then
+            surface:EnableMouse(not readOnly)
+            if surface.SetMouseClickEnabled then surface:SetMouseClickEnabled(not readOnly) end
+            if surface.SetMouseMotionEnabled then surface:SetMouseMotionEnabled(not readOnly) end
+            if readOnly then surface:Hide() else surface:Show() end
+        end
         if readOnly then
             self:ClearFocus()
             stopBlink()
+            self:HighlightText(0,0)
             self:Disable()
             self:EnableMouse(false)
             if self.SetMouseClickEnabled then self:SetMouseClickEnabled(false) end
@@ -183,9 +217,17 @@ local function scrollBox(parent,x,y,w,h,max,readOnly,clickNavigation)
         -- Focus alone must not jump the viewport back to the previous cursor.
     end)
     e:SetScript("OnEditFocusLost",stopBlink)
-    e:SetScript("OnHide",function(self) self:ClearFocus() stopBlink() end)
-    e:SetScript("OnShow",updateHitRect)
+    e:SetScript("OnHide",function(self)
+        self:ClearFocus() stopBlink()
+        if surface then surface:Hide() end
+    end)
+    e:SetScript("OnShow",function()
+        if surface and not readOnly then surface:Show() end
+        updateHitRect()
+    end)
     e:SetScript("OnTextChanged",function(self)
+        cancelDrag()
+        selectionAnchor=nil selectionEnd=nil lastClick=nil
         layout=nil
         local fontHeight=select(2,self:GetFont()) or 13
         local lines=self:GetNumLetters()
@@ -208,6 +250,9 @@ local function scrollBox(parent,x,y,w,h,max,readOnly,clickNavigation)
         if not ST.safe(xPos) or not ST.safe(yPos) or not ST.safe(cursorHeight)
             or type(xPos)~="number" or type(yPos)~="number" or type(cursorHeight)~="number" then return end
         cursorEvents=cursorEvents+1
+        if not applyingRange and not press and self:GetCursorPosition()~=selectionEnd then
+            selectionAnchor=nil selectionEnd=nil
+        end
         -- Some client layouts include text insets in the event coordinates.
         -- Calibrate on the start of the first line to avoid applying them twice.
         if self:GetCursorPosition()==0 then
@@ -219,60 +264,144 @@ local function scrollBox(parent,x,y,w,h,max,readOnly,clickNavigation)
         ch=math.max(10,cursorHeight)
         if not readOnly and self:HasFocus() then
             phase=true elapsed=0
-            revealCursor()
+            if press then updateCaret() else revealCursor() end
         else
             updateCaret()
         end
     end)
     if clickNavigation then
-        local function placeAt(px,py)
-            if readOnly or not e:IsEnabled() or not e:IsVisible() or not px then return end
-            local rows=getLayout()
-            local lineHeight=ch
-            if e.GetSpacing then lineHeight=lineHeight+(e:GetSpacing() or 0) end
-            local pos,visualX,visualY=ST.editorCursorAt(rows,px-padX,py-padY,lineHeight,measure)
-            e:SetFocus()
-            -- Keep normal selection handling for native clicks, but clear a stale
-            -- selection when explicitly placing the cursor via the fallback.
-            e:HighlightText(0,0)
+        local function editable()
+            return not readOnly and e:IsEnabled() and e:IsVisible()
+        end
+        local function lineHeight()
+            return math.max(1,ch+(e.GetSpacing and (e:GetSpacing() or 0) or 0))
+        end
+        local function positionAt(px,py)
+            local height=lineHeight()
+            local y=py+(s:GetVerticalScroll() or 0)-padY
+            local rows=getLayout(math.floor(math.max(0,y)/height)+1)
+            return ST.editorCursorAt(rows,px-padX,y,height,measure)
+        end
+        local function setRange(pos,visualX,visualY,anchor,dragging)
             local before=cursorEvents
+            applyingRange=true
+            -- Set the cursor before applying a real native selection so
+            -- Ctrl+C/Ctrl+X/Ctrl+V work without a custom clipboard.
             e:SetCursorPosition(pos)
-            if cursorEvents==before then cx=padX+visualX cy=-padY-visualY end
-            phase=true elapsed=0 revealCursor()
-        end
-        local down,lastClick
-        e:HookScript("OnMouseDown",function(_,mouseButton)
-            if mouseButton=="LeftButton" and not readOnly then
-                local px,py,mx,my=pointer()
-                if px then down={x=mx,y=my,events=cursorEvents} end
+            if anchor~=nil and anchor~=pos then
+                e:HighlightText(math.min(anchor,pos),math.max(anchor,pos))
+                selectionAnchor=anchor selectionEnd=pos
+            else
+                e:HighlightText(0,0)
+                selectionAnchor=nil selectionEnd=nil
             end
-        end)
-        e:HookScript("OnMouseUp",function(_,mouseButton)
-            local press=down down=nil
-            if mouseButton~="LeftButton" or not press or readOnly then return end
+            applyingRange=false
+            if cursorEvents==before or dragging then
+                cx=padX+visualX cy=-padY-visualY
+            end
+            phase=true elapsed=0
+            if dragging then updateHitRect() else revealCursor() end
+        end
+        local function updateDrag(dt,final)
+            local active=press
+            if not active or not editable() or not e:HasFocus() then cancelDrag() return end
+            local px,py,mx,my=pointer(true)
+            if not px then return end
+            local scale=s:GetEffectiveScale() or 1
+            if not active.dragging then
+                if math.abs(mx-active.x)>3*scale or math.abs(my-active.y)>3*scale then
+                    active.dragging=true lastClick=nil
+                else return end
+            end
+            local height=s:GetHeight()
+            if not final then
+                local delta=py<0 and py or py>height and py-height or 0
+                if delta~=0 then
+                    local direction=delta<0 and -1 or 1
+                    local speed=math.min(600,80+math.abs(delta)*5)
+                    local current=s:GetVerticalScroll() or 0
+                    local target=math.max(0,math.min(s:GetVerticalScrollRange(),current+direction*speed*math.min(dt,0.1)))
+                    if target~=current then s:SetVerticalScroll(target) end
+                end
+            end
+            local pos,visualX,visualY=positionAt(math.max(0,math.min(s:GetWidth(),px)),math.max(0,math.min(math.max(0,height-0.01),py)))
+            if final or active.last~=pos or active.lastEvents~=cursorEvents then
+                setRange(pos,visualX,visualY,active.anchor,true)
+                active.last=pos active.lastEvents=cursorEvents
+                ST.editorMouseStatus="drag "..math.abs(pos-active.anchor).." bytes"
+            end
+        end
+        local function mouseUp(_,mouseButton)
+            if mouseButton~="LeftButton" or not press then return end
+            local active=press
+            updateDrag(0,true)
+            cancelDrag()
+            if active.dragging then
+                ST.editorMouseStatus="released "..math.abs((active.last or active.anchor)-active.anchor).." bytes"
+            else
+                local _,_,mx,my=pointer()
+                local now=ST.call(GetTime)
+                if mx and type(now)=="number" and not active.special then lastClick={at=now,x=mx,y=my} end
+                ST.editorMouseStatus=active.special or "click released"
+            end
+        end
+        local function dragTick(_,dt)
+            if not press or not editable() or not e:HasFocus() then cancelDrag() return end
+            -- The mouse-up may go to another frame after leaving the box.
+            -- Support both button identifier conventions on older clients.
+            local held=ST.call(IsMouseButtonDown,"LeftButton")
+            if held~=true then
+                local numeric=ST.call(IsMouseButtonDown,1)
+                if numeric==true or held==nil then held=numeric end
+            end
+            if held==nil then held=ST.call(IsMouseButtonDown) end
+            if held==false then mouseUp(surface,"LeftButton") else updateDrag(dt,false) end
+        end
+        surface:SetScript("OnMouseDown",function(_,mouseButton)
+            if mouseButton~="LeftButton" or not editable() then return end
             local px,py,mx,my=pointer()
-            if not px or math.abs(mx-press.x)>4 or math.abs(my-press.y)>4 then return end
-            if (IsShiftKeyDown and IsShiftKeyDown()) or (IsControlKeyDown and IsControlKeyDown()) then return end
-            local now=GetTime and GetTime()
-            local repeated=now and lastClick and now-lastClick.at<0.35 and math.abs(mx-lastClick.x)<4 and math.abs(my-lastClick.y)<4
-            if now then lastClick={at=now,x=mx,y=my} end
-            if repeated then return end
-            -- Native clicks and selection win when the client moves the cursor
-            -- to the clicked line. Otherwise calculate a precise byte offset.
-            local nearLine=py>=-cy-3 and py<=-cy+ch+3
-            if cursorEvents~=press.events and nearLine then return end
-            placeAt(px,py)
-        end)
-        local function containerClick(_,mouseButton)
-            if mouseButton=="LeftButton" and not readOnly then
-                local px,py=pointer()
-                if px then placeAt(px,py) end
+            if not px then ST.editorMouseStatus="press outside viewport" return end
+            local pos,visualX,visualY=positionAt(px,py)
+            local previous=e:GetCursorPosition()
+            local alreadyFocused=e:HasFocus()
+            local now=ST.call(GetTime)
+            local scale=s:GetEffectiveScale() or 1
+            local repeated=alreadyFocused and type(now)=="number" and lastClick and now-lastClick.at<0.35
+                and math.abs(mx-lastClick.x)<4*scale and math.abs(my-lastClick.y)<4*scale
+            local shifted=alreadyFocused and ST.call(IsShiftKeyDown)==true
+            local anchor=shifted and ((selectionEnd==previous and selectionAnchor) or previous) or pos
+            lastClick=nil
+            if not alreadyFocused then e:SetFocus() end
+            if not e:HasFocus() then ST.editorMouseStatus="focus failed" return end
+            press={anchor=anchor,x=mx,y=my,dragging=false}
+            if shifted then
+                setRange(pos,visualX,visualY,anchor,false)
+                press.special="shift selection"
+            elseif repeated then
+                local first,last=ST.editorWordRange(e:GetText(),pos)
+                press.anchor=first
+                setRange(last,visualX,visualY,first,false)
+                press.special="word selection"
+            else
+                setRange(pos,visualX,visualY,nil,false)
             end
-        end
-        s:HookScript("OnMouseUp",containerClick)
-        p:HookScript("OnMouseUp",containerClick)
+            ST.editorMouseStatus="press captured"
+            -- Tracking belongs to the pointer surface, not the caret's
+            -- blinking handler or native EditBox mouse callbacks.
+            surface:SetScript("OnUpdate",dragTick)
+        end)
+        surface:SetScript("OnMouseUp",mouseUp)
+        surface:SetScript("OnHide",function() cancelDrag() lastClick=nil end)
+        surface:SetScript("OnMouseWheel",function(_,delta)
+            if not editable() then return end
+            local current=s:GetVerticalScroll() or 0
+            local target=math.max(0,math.min(s:GetVerticalScrollRange(),current-delta*lineHeight()*3))
+            if target~=current then s:SetVerticalScroll(target) end
+        end)
         function e:JumpEditorPosition(atEnd)
             if readOnly or not self:IsEnabled() then return end
+            cancelDrag()
+            lastClick=nil selectionAnchor=nil selectionEnd=nil
             self:SetFocus()
             self:HighlightText(0,0)
             local pos=atEnd and #self:GetText() or 0
@@ -325,11 +454,11 @@ local message=label(f,"Ready.",22,-678,"GameFontHighlightSmall",muted)
 message:SetWidth(540)
 local draftLabel=label(f,"",649,-680,"GameFontHighlightSmall",gold)
 local function inform(s) message:SetText(ST.plain(s or "Ready.")) end
-local views={"Campaigns","Scenes","Cast","Encounters","Dice","Recap","Library","Run","Scene setup","Cues","Progress","Rulesets","Check setup","Handouts","Timeline","Tools","Player","Ready check","Character cards"}
+local views={"Campaigns","Quests","Scenes","Cast","Encounters","Dice","Recap","Library","Run","Scene setup","Cues","Progress","Rulesets","Check setup","Handouts","Timeline","Tools","Player","Ready check","Character cards"}
 local groups={
     {name="Prepare",pages={"Campaigns","Scenes","Cast","Encounters","Scene setup","Cues"}},
     {name="Storyteller",pages={"Run","Dice","Ready check","Character cards"}},
-    {name="Library",pages={"Library","Rulesets","Check setup","Handouts","Tools"}},
+    {name="Library",pages={"Library","Quests","Rulesets","Check setup","Handouts","Tools"}},
     {name="Chronicles",pages={"Recap","Progress","Timeline"}}
 }
 local groupFor,groupTabs={},{}
@@ -350,6 +479,7 @@ local pages,tabs={},{}
 local view="Player"
 local gmLast,playerLast
 local compact
+local horizonButton
 local playerNav=CreateFrame("Frame",nil,f); playerNav:SetPoint("TOPLEFT",18,-58); playerNav:SetSize(724,25)
 playerNav:SetFrameLevel(f:GetFrameLevel()+10); playerNav:EnableMouse(false)
 if playerNav.SetMouseClickEnabled then playerNav:SetMouseClickEnabled(false) end
@@ -438,7 +568,7 @@ local function shell(name)
     end)
     p.new=action(left,"+ New",135,-8,97,function()
         if not allow() then return end
-        if view~="Campaigns" and view~="Player" and view~="Ready check" and view~="Character cards" and not camp() then inform("Create or select a campaign first.") return end
+        if view~="Campaigns" and view~="Quests" and view~="Player" and view~="Ready check" and view~="Character cards" and not camp() then inform("Create or select a campaign first.") return end
         formNew=true selected=nil; ST.sceneDraftChapter=nil
         ST.draw()
     end)
@@ -452,11 +582,11 @@ end
 for _,name in ipairs(views) do shell(name) end
 for i,g in ipairs(groups) do
     local group=g
-    groupTabs[g.name]=action(f,g.name,20+(i-1)*235,-58,226,function() ST.navigate(group.name=="Storyteller" and not camp() and "Dice" or group.pages[1]) end)
+    groupTabs[g.name]=action(f,g.name,20+(i-1)*235,-58,226,function() ST.navigate(group.name=="Storyteller" and not camp() and "Dice" or group.name=="Library" and not camp() and "Quests" or group.pages[1]) end)
     groupTabs[g.name]:SetFrameLevel(f:GetFrameLevel()+12)
     for j,name in ipairs(g.pages) do
         local key=name; groupFor[key]=g.name
-        tabs[key]=action(f,key=="Library" and "Packages" or key,20+(j-1)*156,-87,148,function() ST.navigate(key) end)
+        tabs[key]=action(f,key=="Library" and "Packages" or key=="Quests" and "Quest Designer" or key,20+(j-1)*156,-87,148,function() ST.navigate(key) end)
         tabs[key]:SetFrameLevel(f:GetFrameLevel()+12)
     end
 end
@@ -485,6 +615,10 @@ local function layoutRole()
         place(draftLabel,isPlayer and 480 or 695,-39)
         place(discard,isPlayer and 587 or 805,isPlayer and -637 or -671)
         fitWindow()
+    end
+    if horizonButton then
+        local b=QuietHorizonRPBridge
+        if not isPlayer and ST.safe(b) and type(b)=="table" and b.version==1 and b.edition==ST.edition then horizonButton:Show() else horizonButton:Hide() end
     end
     if isPlayer then
         context:Hide(); playerNav:Show(); playerToggle:LockHighlight(); gmToggle:UnlockHighlight()
@@ -627,7 +761,22 @@ action(transfer,"Select all",16,-438,140,function() transferBox:SetFocus(); tran
 restoreBtn=action(transfer,"Restore as copy",166,-438,180,function()
     if dirty then inform("Save or discard your draft before importing.") return end
     local input=transferBox:GetText()
+    if transferMode=="journal" then
+        local ok,err=ST.journalUI.previewImport(input)
+        if not ok then transferInfo:SetText(ST.plain(err)); inform(err) end
+        return
+    end
     if transferMode=="sheet" then previewSheets(input); return end
+    if transferMode=="blueprint" then
+        local ok,err=ST.blueprintUI.previewImport(input)
+        if not ok then transferInfo:SetText(ST.plain(err)); inform(err) end
+        return
+    end
+    if transferMode=="quest" then
+        local ok,err=ST.questUI.previewImport(input)
+        if not ok then transferInfo:SetText(ST.plain(err)); inform(err) end
+        return
+    end
     if transferMode=="package" then
         local package,err=ST.inspectPackage(input)
         if not package then transferInfo:SetText(ST.plain(err)); inform(err); return end
@@ -655,7 +804,7 @@ local function showText(text,info,restore)
     transferInfo:SetText(ST.plain(info))
     setBox(transferBox,text)
     transferMode=restore
-    if restore then restoreBtn:SetText((restore=="package" or restore=="sheet") and "Preview import" or "Restore as copy"); restoreBtn:Show() else restoreBtn:Hide() end
+    if restore then restoreBtn:SetText((restore=="package" or restore=="sheet" or restore=="quest" or restore=="blueprint" or restore=="journal") and "Preview import" or "Restore as copy"); restoreBtn:Show() else restoreBtn:Hide() end
 end
 
 -- Shared scene/NPC picker with explicit paging and clear link.
@@ -720,9 +869,11 @@ action(cp.right,"Restore copy",427,-468,120,function()
     showText("","Paste an entire STK4, STK3, STK2 or legacy STK1 campaign backup. Restore creates a separate campaign without overwriting records.",true)
 end)
 local trp=cycle(cp.right,{"TRP3 on","TRP3 off"},555,-468,118,function(v) ST.db.settings.trp3=v=="TRP3 on"; inform("TRP3 name integration "..(ST.db.settings.trp3 and "enabled." or "disabled.")) end)
-label(cp.right,"Local GM workspace. Players do not need the addon.",15,-505,"GameFontHighlightSmall",muted)
+label(cp.right,"GM workspace. Addon optional for players.",15,-505,"GameFontHighlightSmall",muted)
+action(cp.right,"Campaign Builder",309,-499,176,function() if allow() then ST.blueprintUI.open() end end)
 local runCampaign=action(cp.right,"Open Run dashboard",493,-499,180,function() ST.navigate("Run") end)
-local campaignHelp=label(cp.right,"",15,-14,"GameFontHighlightSmall",muted); campaignHelp:SetWidth(470)
+local campaignHelp=label(cp.right,"",15,-14,"GameFontHighlightSmall",muted); campaignHelp:SetWidth(293)
+action(cp.right,"Quest Designer",318,-8,165,function() ST.navigate("Quests") end)
 action(cp.right,"Load tutorial",493,-8,180,function()
     if not allow() then return end
     local c,err=ST.demo(nil,true)
@@ -967,7 +1118,10 @@ local function copyRecap(all)
 end
 action(rp.right,"Copy this session",15,-434,205,function() copyRecap(false) end)
 action(rp.right,"Copy all public",232,-434,205,function() copyRecap(true) end)
-label(rp.right,"Saved public recap text may be copied into Campfire Tales as a new story.",15,-483,"GameFontHighlightSmall",muted)
+action(rp.right,"Quest recap",449,-434,224,function()
+    if ST.questUI then ST.questUI.openCampaignRecap(camp()) end
+end)
+label(rp.right,"Quest recap: reach a linked quest ending, then review a public retelling for CFT.",15,-483,"GameFontHighlightSmall",muted)
 
 do
     local lp=pages.Library
@@ -1198,11 +1352,33 @@ ST.campaignUI=ST.buildCampaignUI({
     modal=modal, registerModal=function(m) modals[#modals+1]=m end, showModal=function(m) showModal(m) end,
     ask=ask, choose=choose, inform=inform, showText=showText, switchCampaign=function(id,resume) return ST.switchCampaign(id,resume) end
 })
+ST.questUI=ST.buildQuestUI({
+    page=pages.Quests,action=action,button=button,label=label,form=form,fill=fill,raw=raw,
+    selected=function() return selected end,isNew=function() return formNew end,
+    select=function(id,new) selected=id; formNew=new end,draw=function() ST.draw() end,
+    dirty=stateDirty,allow=allow,enable=setEnabled,cycle=cycle,scrollBox=scrollBox,box=box,setBox=setBox,
+    modal=modal,registerModal=function(m) modals[#modals+1]=m end,showModal=function(m) showModal(m) end,
+    ask=ask,choose=choose,inform=inform,showText=showText,prepare=prepare
+})
+ST.blueprintUI=ST.buildBlueprintUI({
+    action=action,button=button,label=label,box=box,scrollBox=scrollBox,setBox=setBox,cycle=cycle,
+    allow=allow,enable=setEnabled,draw=function() ST.draw() end,
+    modal=modal,registerModal=function(m) modals[#modals+1]=m end,showModal=function(m) showModal(m) end,
+    ask=ask,choose=choose,inform=inform,showText=showText,
+    switchCampaign=function(id,resume) return ST.switchCampaign(id,resume) end
+})
+ST.journalUI=ST.buildJournalUI({
+    action=action,button=button,label=label,box=box,scrollBox=scrollBox,setBox=setBox,cycle=cycle,
+    allow=allow,enable=setEnabled,draw=function() ST.draw() end,
+    modal=modal,registerModal=function(m) modals[#modals+1]=m end,showModal=function(m) showModal(m) end,
+    ask=ask,choose=choose,inform=inform,showText=showText
+})
 local drawCache
 local function currentList()
     if drawCache and drawCache.view==view then return drawCache.list end
     local c=camp()
-    if view=="Campaigns" then return ST.db.campaigns
+    if view=="Quests" then return ST.questUI.list()
+    elseif view=="Campaigns" then return ST.db.campaigns
     elseif view=="Dice" then return history
     elseif view=="Player" or view=="Run" or view=="Scene setup" or view=="Cues" or view=="Progress" or view=="Rulesets" or view=="Check setup" or view=="Handouts" or view=="Timeline" or view=="Tools" or view=="Ready check" or view=="Character cards" then return advanced.list(view,c)
     elseif not c then return {}
@@ -1219,7 +1395,8 @@ local function currentList()
 end
 local function short(t,n) return ST.plain(ST.clean(t,n)) end
 local function rowText(r)
-    if view=="Campaigns" then return short(r.title,23).." | "..short(r.playthroughName,15)
+    if view=="Quests" then return ST.plain(ST.questUI.row(r))
+    elseif view=="Campaigns" then return short(r.title,23).." | "..short(r.playthroughName,15)
     elseif view=="Scenes" then return (camp().activeScene==r.id and "* " or "")..short(r.title,38)
     elseif view=="Encounters" then return (camp().started and camp().turn==r.id and "> " or "")..r.initiative.."  "..short(r.title,20).."  "..r.hp.."/"..r.maxHP
     elseif view=="Recap" then return "S"..r.session.." "..(r.visibility=="Private" and "[GM] " or "[RP] ")..short(r.text:match("^[^\n]*") or r.text,25)
@@ -1241,13 +1418,13 @@ function ST.drawList()
     p.count:SetText((#list==0 and "0 records" or ((offset+1).." - "..math.min(offset+12,#list).." of "..#list)))
     setEnabled(p.prev,offset>0); setEnabled(p.next,offset+12<#list)
 end
-local names={Campaigns="CAMPAIGNS",Scenes="SCENES",Cast="NPC CAST",Encounters="TURN ORDER",Dice="RECENT ROLLS",Recap="SESSION LOG",Library="LIBRARY"}
+local names={Campaigns="CAMPAIGNS",Quests="QUEST LIBRARY",Scenes="SCENES",Cast="NPC CAST",Encounters="TURN ORDER",Dice="RECENT ROLLS",Recap="SESSION LOG",Library="LIBRARY"}
 local function drawUI()
     if not ST.db then return end
     painting=true
     local c=camp()
     if view~="Player" and not c and not formNew and #ST.db.campaigns>0 then cid=(ST.campaign(ST.db.settings.lastGMCampaign) or ST.db.campaigns[1]).id; c=camp() end
-    if view~="Campaigns" and view~="Dice" and view~="Player" and view~="Ready check" and view~="Character cards" and not c then view="Campaigns"; formNew=true end
+    if view~="Campaigns" and view~="Quests" and view~="Dice" and view~="Player" and view~="Ready check" and view~="Character cards" and not c then view="Campaigns"; formNew=true end
     if c and view~="Player" then
         ST.reconcileChapters(c); ST.db.settings.lastGMCampaign=c.id
     end
@@ -1259,21 +1436,23 @@ local function drawUI()
         else p:Hide(); clearFocus(p); if t then t:UnlockHighlight() end end
         if t then
             if groupFor[key]==groupFor[view] and view~="Player" then t:Show() else t:Hide() end
-            setEnabled(t,c~=nil or key=="Campaigns" or key=="Dice" or key=="Ready check" or key=="Character cards")
+            setEnabled(t,c~=nil or key=="Campaigns" or key=="Quests" or key=="Dice" or key=="Ready check" or key=="Character cards")
         end
     end
     for name,w in pairs(groupTabs) do
         if view=="Player" then w:Hide()
         else w:Show(); if name==groupFor[view] then w:LockHighlight() else w:UnlockHighlight() end end
     end
-    context:SetText(view=="Player" and "PLAYER WORKSPACE | no campaign required" or view=="Campaigns" and formNew and "NEW CAMPAIGN DRAFT" or c and ((short(c.title,25)).." / "..short(c.playthroughName,15).." / Ch "..(select(2,ST.chapter(c,c.activeChapter)) or 1)) or "NO CAMPAIGN SELECTED")
+    context:SetText(view=="Player" and "PLAYER WORKSPACE | no campaign required" or view=="Quests" and "QUEST DESIGNER | no campaign required" or view=="Campaigns" and formNew and "NEW CAMPAIGN DRAFT" or c and ((short(c.title,25)).." / "..short(c.playthroughName,15).." / Ch "..(select(2,ST.chapter(c,c.activeChapter)) or 1)) or "NO CAMPAIGN SELECTED")
     local p=pages[view]; p.heading:SetText(names[view] or view:upper())
     if view=="Campaigns" then
         if not c then formNew=true end
         fill(cp,not formNew and c or nil)
-        campaignHelp:SetText(not formNew and c and "Use Adventures to switch groups; Chapters to organize scenes." or "First adventure? Load the tutorial or enter a campaign name.")
+        campaignHelp:SetText(not formNew and c and "Adventures switches groups; Chapters organizes scenes." or "Start with a quest, or create a campaign.")
         setEnabled(deleteCampaign,c~=nil and not formNew); setEnabled(backupCampaign,c~=nil and not formNew); setEnabled(runCampaign,c~=nil and not formNew)
         trp:SetValue(ST.db.settings.trp3 and "TRP3 on" or "TRP3 off")
+    elseif view=="Quests" then
+        ST.questUI.draw()
     elseif view=="Scenes" then
         local r=not formNew and (ST.record(c,"scene",selected) or ST.record(c,"scene",c.activeScene) or c.scenes[1])
         if r then selected=r.id else selected=nil formNew=true end
@@ -1329,7 +1508,7 @@ end
 function ST.navigate(name,id,restoreNew)
     if not ST.db or not pages[name] or not allow() then return false end
 
-    if name~="Campaigns" and name~="Dice" and name~="Player" and name~="Ready check" and name~="Character cards" and not camp() then inform("Create or select a campaign first."); return false end
+    if name~="Campaigns" and name~="Quests" and name~="Dice" and name~="Player" and name~="Ready check" and name~="Character cards" and not camp() then inform("Create or select a campaign first."); return false end
     if name=="Player" and view=="Player" and id==nil and restoreNew==nil then return true end
     if name=="Player" and view~="Player" then
         gmLast={view=view,id=selected,new=formNew}
@@ -1369,10 +1548,10 @@ function ST.openGM()
     if not allow() then return end
     if not camp() and #ST.db.campaigns>0 then cid=(ST.campaign(ST.db.settings.lastGMCampaign) or ST.db.campaigns[1]).id end
     local last=gmLast
-    if last and (camp() or last.view=="Campaigns" or last.view=="Dice" or last.view=="Ready check" or last.view=="Character cards") then
+    if last and (camp() or last.view=="Campaigns" or last.view=="Quests" or last.view=="Dice" or last.view=="Ready check" or last.view=="Character cards") then
         ST.navigate(last.view,last.id,last.new)
     else
-        if ST.navigate("Campaigns") then inform("GM tools: create a campaign or load the guided tutorial. Players need neither.") end
+        if ST.navigate("Campaigns") then inform("GM tools: create a campaign, open Quest Designer, or load the guided tutorial.") end
     end
 end
 blocker=CreateFrame("Frame",nil,f)
@@ -1394,7 +1573,7 @@ f:SetScript("OnHide",function()
 end)
 function ST.uiStatus()
     syncBlocker()
-    return "v"..ST.version.." | "..view..(view=="Player" and ST.playerPage and (" / "..ST.playerPage()) or "").." | draft: "..(dirty and "yes" or "no").." | dialog: "..(openModal() and "yes" or "no").." | blocker: "..(blocker and blocker:IsShown() and "yes" or "no").." | last navigation click: "..(ST.lastNavClick or "none")..(ST.lastUIError and (" | render error: "..ST.lastUIError) or "")
+    return "v"..ST.version.." | "..view..(view=="Player" and ST.playerPage and (" / "..ST.playerPage()) or "").." | draft: "..(dirty and "yes" or "no").." | dialog: "..(openModal() and "yes" or "no").." | blocker: "..(blocker and blocker:IsShown() and "yes" or "no").." | last navigation click: "..(ST.lastNavClick or "none").." | editor mouse: "..(ST.editorMouseStatus or "none")..(ST.lastUIError and (" | render error: "..ST.lastUIError) or "")
 end
 function ST.toggle()
     if not ST.db then ST.init(); ST.draw() end
@@ -1402,19 +1581,106 @@ function ST.toggle()
         fitWindow(); f:Show()
     end
 end
+function ST.openCampfireSource(key)
+    if not ST.db then return nil,"Open Quill first." end
+    local source
+    for _,s in ipairs(ST.campfireHooks()) do if s.key==key then source=s; break end end
+    if not source then return nil,"Source is no longer available for adaptation." end
+    if not ST.navigate("Quests") then return nil,"Save or discard your Quill draft and close dialogs first." end
+    if not f:IsShown() then ST.toggle() end
+    ST.questUI.openSource(source)
+    return true
+end
+function ST.openLinkedQuest(id)
+    if not ST.db or not ST.quest(id) then return nil,"This quest design no longer exists." end
+    if not ST.navigate("Quests",id) then return nil,"Save or discard your Quill draft and close dialogs first." end
+    if not f:IsShown() then ST.toggle() end
+    return true
+end
+-- Optional Horizon navigation never activates a scene or advances playthrough.
+function ST.openHorizonRecord(kind,id,parent)
+    if not ST.db or not allow() then return false,"Save or discard your Quill draft first." end
+    if kind=="Quest" then return ST.openLinkedQuest(id) end
+    if kind=="Recap" then
+        local recap=ST.find(ST.questRecaps(),id)
+        if not recap then return false,"Public recap no longer exists." end
+        if not ST.navigate("Campaigns") then return false,"GM tools unavailable." end
+        if not f:IsShown() then ST.toggle() end
+        showText(recap.body..((recap.credit or "")~="" and ("\n\n["..recap.credit.."]") or ""),"PUBLIC RECAP: "..recap.title..". Copy for review; edits are not saved.",false)
+        return true
+    end
+    local c=ST.campaign(kind=="Campaign" and id or parent)
+    if not c then return false,"Adventure no longer exists." end
+    if kind=="Scene" and not ST.record(c,"scene",id) or kind=="Chapter" and not ST.chapter(c,id)
+        or kind=="Encounter" and not ST.asset(c,"encounter",id) or kind=="Module" and not ST.asset(c,"module",id) then
+        return false,"Source no longer exists."
+    end
+    if kind~="Campaign" and kind~="Chapter" and kind~="Scene" and kind~="Encounter" and kind~="Module" then return false,"Unknown source." end
+    if view=="Player" and not ST.navigate("Campaigns") then return false,"GM tools unavailable." end
+    if not ST.switchCampaign(c.id,false) then return false,"Could not select campaign." end
+    local page=kind=="Scene" and "Scenes" or (kind=="Encounter" or kind=="Module") and "Library" or "Campaigns"
+    if page=="Library" then libraryUI.mode=kind=="Module" and "Modules" or "Saved encounters" end
+    local record=(kind=="Scene" or page=="Library") and id or nil
+    if not ST.navigate(page,record) then return false,"Could not open record." end
+    if not f:IsShown() then ST.toggle() end
+    if kind=="Chapter" then return ST.campaignUI.openChapter(id) end
+    return true
+end
+local function horizonOpen()
+    if not ST.db or not allow() then return end
+    if view=="Player" then inform("Select a saved source in GM tools first.");return end
+    local b=QuietHorizonRPBridge
+    if type(b)~="table" or b.version~=1 or b.edition~=ST.edition or type(b.open)~="function" then
+        inform("Enable Quiet Horizon 0.4.0 or later for linked illustrations.");return
+    end
+    local c=camp()
+    local kind,id,parent
+    if view=="Quests" and selected and ST.quest(selected) then kind,id="Quest",selected
+    elseif c and view=="Scenes" and selected and ST.record(c,"scene",selected) then kind,id,parent="Scene",selected,c.id
+    elseif c and view=="Library" and selected and libraryUI.mode=="Saved encounters" and ST.asset(c,"encounter",selected) then kind,id,parent="Encounter",selected,c.id
+    elseif c and view=="Library" and selected and libraryUI.mode=="Modules" and ST.asset(c,"module",selected) then kind,id,parent="Module",selected,c.id
+    elseif c and view~="Player" then kind,id="Campaign",c.id end
+    if not kind then inform("Select a saved campaign, scene, module, encounter or quest in GM tools.");return end
+    local ok,err=ST.call(b.open,kind,id,parent)
+    if ok then f:Hide() else inform(err or "Quiet Horizon could not open the link.") end
+end
+horizonButton=button(f,"Horizon illustrations",655,-671,140,horizonOpen)
+horizonButton:SetFrameLevel(f:GetFrameLevel()+12); horizonButton:Hide()
+f:HookScript("OnShow",layoutRole)
+
 SLASH_STORYTELLERSTOOLKIT1="/storyteller"
 SLASH_STORYTELLERSTOOLKIT2="/stk"
 SLASH_STORYTELLERSTOOLKIT3="/waywardquill"
 SLASH_STORYTELLERSTOOLKIT4="/quill"
 SlashCmdList.STORYTELLERSTOOLKIT=function(msg)
     msg=ST.trim(msg):lower()
+    if msg=="horizon" then if not f:IsShown() then ST.toggle() end horizonOpen();return end
     local minimapAction=msg:match("^minimap%s+(.+)$")
     if (msg=="minimap" or minimapAction) and ST.minimapCommand then
         if not ST.db then ST.init(); ST.draw() end
         ST.minimapCommand(minimapAction or "show"); return
     end
-    if msg=="help" then ST.print("Use /quill to open Player by default. /quill gm opens GM tools. Player tabs: /quill quick, /quill sheets, /quill handouts, /quill readiness. /quill adventures, /quill myadventures, /quill dice, /quill ready, /quill status and /quill minimap show/hide/reset also work."); return end
+    if msg=="help" then ST.print("Use /quill to open Player by default. /quill gm opens GM tools. Player tabs: /quill quick, /quill sheets, /quill handouts, /quill readiness. /quill builder, /quill quests, /quill adventures, /quill myadventures, /quill journal, /quill publish, /quill horizon, /quill dice, /quill ready, /quill status and /quill minimap show/hide/reset also work."); return end
     if msg=="status" then ST.print(ST.uiStatus()); return end
+    if msg=="builder" or msg=="campaignbuilder" then
+        if not ST.db then ST.init(); ST.draw() end
+        if not f:IsShown() then ST.toggle() end
+        if ST.navigate("Campaigns") then ST.blueprintUI.openCurrent(camp()) end
+        return
+    end
+    if msg=="quests" or msg=="quest" then
+        if not ST.db then ST.init(); ST.draw() end
+        if not f:IsShown() then ST.toggle() end
+        ST.navigate("Quests"); return
+    end
+    if msg=="journal" or msg=="publish" then
+        if not ST.db then ST.init(); ST.draw() end
+        if not f:IsShown() then ST.toggle() end
+        if ST.navigate(msg=="journal" and "Player" or "Campaigns") then
+            if msg=="journal" then ST.journalUI.open() else ST.journalUI.openGM(camp()) end
+        end
+        return
+    end
     if msg=="adventures" or msg=="myadventures" then
         if not ST.db then ST.init(); ST.draw() end
         if msg=="adventures" then ST.openGM() else ST.navigate("Player") end

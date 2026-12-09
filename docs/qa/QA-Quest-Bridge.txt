@@ -1,0 +1,62 @@
+BROKEN COMPASS | OPTIONAL CFT / QUILL BRIDGE
+Campfire Tales 0.2.11 and Wayward Quill 0.11.1
+Install the matching Forever pair OR the matching Retail pair. Keep
+client installations and SavedVariables separate. Both work standalone.
+
+LIVE ACCEPTANCE (repeat in each client)
+1. Close WoW and back up WTF. Install both matching addon ZIPs; log in.
+   /cft status and /quill status should show the new versions. Open
+   both via minimap. Quill still defaults to Player on a fresh login.
+2. In CFT, save a Public rumor called "The Missing Compass". Write
+   "A traveler heard a compass chime near the crossroads at dusk."
+   Add a private note such as "GM-only witness name". Select the saved
+   rumor and click Quest hook. Try Quest hooks to filter, unmark and
+   mark again. /reload and verify the mark stays with the entry.
+3. Select the rumor and click Create quest. Quill opens a preview;
+   Cancel creates nothing. Open again and confirm Create quest draft.
+   Verify the hook, title, location, three suggested objectives and
+   original source permission/credit. Private notes and relay trail
+   must not appear. Edit all fields with normal click/drag, copy/paste.
+4. In CFT, Related quests lists the draft and date. Open it. Rename
+   the quest in Quill and add a success ending; the related row should
+   show the new title and Ready. Save edits to the original CFT rumor
+   and ensure the link remains. Remove the quest design in Quill;
+   the historical row should read Removed and cannot be opened.
+   Make two independent adaptations; both should appear.
+5. Repeat with Public, Retelling and Anonymous entries; the latter
+   lists Anonymous credit. Personal, Confidential, Private and unaccepted
+   inbox entries must not start a quest. They cannot be made eligible
+   by marking a hook. In Quill's From CFT selector test Quest hooks
+   filter. Change or remove a source after preview; confirmation refuses.
+6. Type an unsaved draft in either addon before attempting to navigate
+   from its companion. Confirm a helpful message and no lost draft.
+   Close an open Quill dialog before switching. Test /reload persistence.
+7. In Quill, load the example quest and reach a playtest ending. Before
+   ending, Write public recap is disabled. At ending click it, rewrite
+   the public narration as an in-character retelling, then Save public
+   recap. It must not automatically save a CFT entry or send chat.
+   Open CFT draft. Check title/text/location, source credit and no notes.
+   It starts Private. Explicitly Save; choose other permission only
+   when appropriate. Alternatively find the saved recap via CFT > From Quill.
+8. Build a quest into a new adventure, then add a separate copy to an
+   existing campaign chapter. At an ending scene, Chronicles > Recap >
+   Quest recap. Save one Public and one Private ordinary session note.
+   Add public session recap must include only the Public note. Remove
+   unrelated events/spoilers manually. Test both endings and the draft
+   transfer. Reaching an ending does not declare an actual event
+   completed for the group: the GM reviews and saves the retelling.
+9. Back up CFT; verify private entries, private notes and non-exportable
+   entries remain excluded, and local hook/link metadata never travels.
+   WQQ1/STK3/STK4 do not include local bridge identifiers or recap log.
+   Exported quest source credit remains. Reload and verify local records.
+10. Disable Quill: CFT journal, hook marks, library and normal multiplayer
+    offers still work. Disable CFT: Quill authoring, playtest and saving
+    public quest recaps still work; no CFT draft button until available.
+    With both installed, retest normal multiplayer narration/sharing,
+    recipient acceptance, player ready checks and optional handouts.
+    No bridge operation should send anything to another player.
+
+Report version/edition, exact steps, expected/actual, /cft status or
+/quill status, and first Lua error if present. Keep private content
+out of screenshots/reports. Live client layout, clipboard, reload and
+multiplayer still require actual in-game verification.

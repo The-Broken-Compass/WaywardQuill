@@ -16,47 +16,69 @@ local function boundaries(text)
     end
     return offsets
 end
-function ST.editorLayout(text,width,measure)
+-- Incrementally measure visual rows. A package can contain 200,000
+-- bytes: don't lay out the entire document for a click on its first line.
+function ST.editorLayoutBuilder(text,width,measure)
     local rows,base={},0
+    local paragraph,offsets,first
+    local finished=false
     width=math.max(1,width)
-    for paragraph in (text.."\n"):gmatch("(.-)\n") do
-        local offsets=boundaries(paragraph)
-        if #offsets==1 then
-            rows[#rows+1]={text=paragraph,offsets=offsets,first=1,last=1,base=base}
-        else
-            local first=1
-            while first<#offsets do
-                local left,right,best=first+1,#offsets,first
-                while left<=right do
-                    local mid=math.floor((left+right)/2)
-                    local length=measure(paragraph:sub(offsets[first]+1,offsets[mid]))
-                    if length<=width then best=mid left=mid+1 else right=mid-1 end
-                end
-                if best==first then best=first+1 end
-                if best<#offsets then
-                    -- Prefer word wrapping, but split a long single word when necessary.
-                    local nextGlyph=paragraph:sub(offsets[best]+1,offsets[best+1])
-                    if nextGlyph:match("^%s$") then
-                        -- Keep separator whitespace on the previous row rather
-                        -- than indenting a word that wraps at the right edge.
-                        repeat
-                            best=best+1
-                            nextGlyph=best<#offsets and paragraph:sub(offsets[best]+1,offsets[best+1]) or ""
-                        until not nextGlyph:match("^%s$")
-                    else
-                        for br=best,first+1,-1 do
-                            local glyph=paragraph:sub(offsets[br-1]+1,offsets[br])
-                            if glyph:match("^%s$") then best=br break end
-                        end
+    local function nextParagraph()
+        if base>#text then finished=true return end
+        local nl=text:find("\n",base+1,true)
+        paragraph=text:sub(base+1,nl and nl-1 or #text)
+        offsets=boundaries(paragraph)
+        first=1
+    end
+    local function nextRow()
+        if not paragraph then nextParagraph() end
+        if finished then return end
+        local best=first
+        if #offsets>1 then
+            -- Exponential search avoids measuring enormous substrings when
+            -- a long, unbroken package or import string wraps repeatedly.
+            local step=1
+            while first+step<=#offsets and measure(paragraph:sub(offsets[first]+1,offsets[first+step]))<=width do
+                best=first+step
+                step=step*2
+            end
+            local left,right=best+1,math.min(#offsets,first+step)
+            while left<=right do
+                local mid=math.floor((left+right)/2)
+                if measure(paragraph:sub(offsets[first]+1,offsets[mid]))<=width then
+                    best=mid left=mid+1
+                else right=mid-1 end
+            end
+            if best==first then best=first+1 end
+            if best<#offsets then
+                local nextGlyph=paragraph:sub(offsets[best]+1,offsets[best+1])
+                if nextGlyph:match("^%s$") then
+                    repeat
+                        best=best+1
+                        nextGlyph=best<#offsets and paragraph:sub(offsets[best]+1,offsets[best+1]) or ""
+                    until not nextGlyph:match("^%s$")
+                else
+                    for br=best,first+1,-1 do
+                        local glyph=paragraph:sub(offsets[br-1]+1,offsets[br])
+                        if glyph:match("^%s$") then best=br break end
                     end
                 end
-                rows[#rows+1]={text=paragraph,offsets=offsets,first=first,last=best,base=base}
-                first=best
             end
         end
-        base=base+#paragraph+1
+        rows[#rows+1]={text=paragraph,offsets=offsets,first=first,last=best,base=base}
+        first=best
+        if first>=#offsets then
+            base=base+#paragraph+1
+            paragraph,offsets,first=nil,nil,nil
+        end
     end
-    return rows
+    return function(throughRow)
+        while not finished and #rows<(throughRow or math.huge) do nextRow() end
+        return rows
+    end
+end
+function ST.editorLayout(text,width,measure)
+    return ST.editorLayoutBuilder(text,width,measure)()
 end
 function ST.editorCursorAt(rows,x,y,lineHeight,measure)
     if #rows==0 then return 0,0,0 end
@@ -81,4 +103,26 @@ function ST.editorCursorAt(rows,x,y,lineHeight,measure)
         if index>row.first and math.abs(x-span(index-1))<math.abs(span(index)-x) then index=index-1 end
     end
     return row.base+row.offsets[index],span(index),(rowIndex-1)*lineHeight
+end
+
+-- Word selection for the dedicated mouse surface. Preserve UTF-8 byte
+-- boundaries; punctuation is a single selectable glyph.
+function ST.editorWordRange(text,pos)
+    if #text==0 then return 0,0 end
+    local offsets=boundaries(text)
+    local index=1
+    while index<#offsets-1 and offsets[index+1]<=pos do index=index+1 end
+    local function kind(i)
+        local glyph=text:sub(offsets[i]+1,offsets[i+1])
+        if glyph:match("^%s$") then return "space" end
+        if #glyph>1 or glyph:match("^[%w_]$") then return "word" end
+        return nil
+    end
+    local category=kind(index)
+    local first,last=index,index
+    if category then
+        while first>1 and kind(first-1)==category do first=first-1 end
+        while last<#offsets-1 and kind(last+1)==category do last=last+1 end
+    end
+    return offsets[first],offsets[last+1]
 end

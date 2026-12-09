@@ -181,8 +181,11 @@ function ST.buildCampaignUI(U)
     lab(titleEditor,"Name",16,-59)
     local teID
     local teError=lab(titleEditor,"",16,-121,"GameFontHighlightSmall"); teError:SetWidth(548)
+    local chapterHorizon
     local function showChapters()
         U.showModal(cm); redrawChapters()
+        local b=QuietHorizonRPBridge
+        if chapterHorizon then if type(b)=="table" and b.version==1 and b.edition==ST.edition and type(b.open)=="function" then chapterHorizon:Show() else chapterHorizon:Hide() end end
     end
     a(titleEditor,"Save chapter",16,-167,265,function()
         local c=lookup(chapterCampaign); if not c then titleEditor:Hide(); return end
@@ -267,19 +270,27 @@ function ST.buildCampaignUI(U)
     end)
     a(cm,"New chapter",15,-478,185,function() editChapter(nil) end)
     a(cm,"Adventure hub",213,-478,185,function() cm:Hide(); refreshHub(chapterCampaign) end)
+    chapterHorizon=a(cm,"Chapter illustrations",412,-478,224,function()
+        local c,ch=chapterSelected()
+        local b=QuietHorizonRPBridge
+        if not c or not ch or type(b)~="table" or b.version~=1 or b.edition~=ST.edition then return end
+        local ok,e=ST.call(b.open,"Chapter",ch.id,c.id)
+        if ok then cm:Hide();U.frame:Hide() else notice(e or "Quiet Horizon unavailable.") end
+    end)
+    chapterHorizon:Hide()
     a(cm,"Close",646,-478,224,function() cm:Hide() end)
     cm:HookScript("OnHide",function() chDetail:ClearFocus() end)
-    openChapters=function()
+    openChapters=function(id)
         local c=U.camp(); if U.view()=="Player" or not c then return end
-        chapterCampaign=c.id; chapterID=c.activeChapter
+        chapterCampaign=c.id; chapterID=ST.chapter(c,id) and id or c.activeChapter
         local _,i=ST.chapter(c,chapterID); chapterOffset=math.floor(((i or 1)-1)/10)*10
-        showChapters()
+        showChapters(); return true
     end
 
     -- Compact Player-only local bookmarks. Shared invite/progress comes later.
     local pm=modal(706,518,"My adventures | Personal bookmarks")
     local personalID,personalOffset= nil,0
-    local pdetail=text(pm,300,-94,390,258)
+    local pdetail=text(pm,300,-94,390,225)
     local pinfo=lab(pm,"Track your group's chapter manually. No GM records or automatic sync.",16,-43,"GameFontHighlightSmall"); pinfo:SetWidth(670)
     local pcount=lab(pm,"",16,-69,"GameFontHighlightSmall")
     local pRows,pp,pn,pedit,premove
@@ -322,12 +333,13 @@ function ST.buildCampaignUI(U)
     pRows=pageRows(pm,16,-94,273,10,function(r) personalID=r.id; drawPersonal() end)
     pp=a(pm,"<",16,-439,64,function() personalOffset=math.max(0,personalOffset-10); drawPersonal() end)
     pn=a(pm,">",225,-439,64,function() personalOffset=personalOffset+10; drawPersonal() end)
-    a(pm,"New bookmark",300,-368,390,function() openPersonalEdit(nil) end)
-    pedit=a(pm,"Edit / update chapter",300,-401,390,function() openPersonalEdit(personalID) end)
-    premove=a(pm,"Remove bookmark",300,-434,390,function()
+    a(pm,"New bookmark",300,-336,390,function() openPersonalEdit(nil) end)
+    pedit=a(pm,"Edit / update chapter",300,-369,390,function() openPersonalEdit(personalID) end)
+    premove=a(pm,"Remove bookmark",300,-402,390,function()
         local id=personalID
-        U.ask("Remove this personal bookmark? No GM records are affected.",function() ST.deletePersonalAdventure(id); personalID=nil; showPersonal() end)
+        U.ask("Remove this personal bookmark? Journal entries remain in All adventures. No GM records are affected.",function() ST.deletePersonalAdventure(id); personalID=nil; showPersonal() end)
     end)
+    a(pm,"Open adventure journal",300,-435,390,function() ST.journalUI.open(personalID) end)
     a(pm,"Close",300,-474,390,function() pm:Hide() end)
     pm:HookScript("OnHide",function() pdetail:ClearFocus() end)
 
@@ -343,6 +355,7 @@ function ST.buildCampaignUI(U)
             U.enable(gmButtons[2],c~=nil)
             U.enable(gmButtons[3],resumable(c))
         end,
+        openChapter=function(id) if U.allow() and U.camp() and ST.chapter(U.camp(),id) then return openChapters(id) end return false,"Chapter unavailable." end,
         open=function() if U.view()~="Player" and U.allow() then refreshHub() end end,
         personal=function() if U.view()=="Player" and U.allow() then showPersonal() end end,
     }

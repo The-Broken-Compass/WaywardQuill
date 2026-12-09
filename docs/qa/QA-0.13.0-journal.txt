@@ -1,0 +1,40 @@
+WAYWARD QUILL | 0.13.0 | ADVENTURE JOURNAL QA
+Repeat independently on Forever and Retail, with the matching build.
+Back up WTF first. Keep Campfire Tales unchanged. TRP3 is optional.
+
+1. PLAYER-FIRST DISCOVERABILITY
+Fresh login /quill, My adventures > Open adventure journal. /quill
+journal works too. Verify Player is still the default. Create an entry
+without a sheet. Save/reload and reopen; entry remains. Add button
+explains optional sheet; Continue without sheet returns without change.
+2. EDITING AND DESTINATIONS
+Create a sheet via the optional prompt. Seed all four fields. Create
+Reward, Ability, Condition, Discovery entries; verify default fields.
+Change destination and edit text via click/drag, Ctrl+C/X/V/A, Shift
+click, double click, arrow keys, scrolling, visible caret, 0.5s blink.
+Check long multiline and Unicode text. Preview must be read-only.
+3. CONSENT AND PRESERVATION
+Choose a sheet, review full resulting field. Back and cancel produce
+no changes. Confirm append; earlier text and all other fields remain.
+Select a different sheet and field. Reject duplicate same version in
+same field; revised journal entry can be appended manually, never
+auto-updates sheet. Check field limit refusal, no truncation.
+4. PRIVACY AND READY CHECK
+Approve a sheet in Readiness then append. Existing approval clears.
+Check private backup contains additions, shareable export excludes
+Personal notes, ready snapshot is not reapproved automatically.
+Check no automatic TRP3 changes; test with and without TRP3 enabled.
+5. TWO OR MORE LIVE PLAYERS
+GM: Run > Journal update, author explicit public reward or completed
+objective. Copy WQJ1 outside game. A player imports and declines;
+another imports and accepts. Confirm no sheet changes until reviewed
+append. Re-import same code, malformed code and different context;
+duplicates or invalid code refused. Accept into existing bookmark and
+new bookmark separately. GM private campaign notes never appear.
+No live broadcast is implemented; do not paste long codes into game
+chat. Players without Quill may participate as before.
+6. PERSISTENCE / ISOLATION
+Reload, verify journal entries and append receipts. Remove entry
+and bookmark; previously appended text stays; detached entries remain
+in All adventures. Confirm old campaigns, sheets, CFT bridge, import /
+export, minimap, ready check and Campaign Builder still work.

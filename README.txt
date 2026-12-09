@@ -1,4 +1,14 @@
 THE WAYWARD QUILL | v@project-version@ | ALPHA
+
+OPTIONAL QUIET HORIZON 0.5.1 INTEGRATION
+In GM tools select a saved campaign, quest, scene, encounter or module.
+Click Horizon illustrations at the bottom of the GM window or use
+/quill horizon. This opens the source's linked illustrations in Horizon.
+Chapter and public recap sources can be opened directly from Horizon.
+No quest progress, story text or private notes transfer automatically.
+Works independently of Horizon; unsaved drafts and open dialogs block
+navigation. No TRP3 requirement.
+
 A STORYTELLER'S TOOLKIT | THE BROKEN COMPASS COLLECTION
 
 Not every road is charted. Not every story is written.
@@ -9,7 +19,7 @@ Forever (interface 16001 / 1.60.1) and Retail (interface 120107 / 12.1.7).
 One download serves both: each client loads its own edition's TOC. Total RP 3 and Campfire Tales
 are optional. Total RP 3: Extended and its creation tools are optional
 for the Extended quest workshop. Use addon releases made for your client.
-Neither version of Campfire Tales is modified. Only the storyteller
+The optional companion bridge supports Campfire Tales 0.2.11 and newer. Only the storyteller
 needs Quill; other players can participate through normal game chat.
 Players with Quill have a standalone optional Player workspace.
 No dice, character sheet, initiative, combat or shared ruleset is required.
@@ -25,16 +35,20 @@ INSTALL & UPGRADE
 4. /quill or /waywardquill opens the compact Player workspace on a
    fresh login/reload. No setup is required. Click GM tools to expand.
    /quill player returns to Player; /quill gm opens GM tools.
+   /quill quests opens Quest Designer (no campaign needed).
+   /quill builder opens Campaign Builder and linked group progression.
    /quill dice opens GM Dice, /quill ready opens the GM Ready Check.
    /quill quick, /quill sheets, /quill handouts and /quill readiness
    open the corresponding Player tabs directly. /quill adventures
    opens the GM adventure hub; /quill myadventures opens personal
-   bookmarks in Player. /quill status reports
+   bookmarks in Player. /quill journal opens the Adventure Journal;
+   /quill publish opens the GM public update composer. /quill status reports
    the current page, draft flag, dialog and last navigation click.
    /quill help lists commands. /stk and /storyteller still work.
    The gold quill minimap icon opens/closes Quill; right-click it for
    GM tools. Drag it to move. /quill minimap reset restores it.
-5. Storyteller: GM tools > Prepare > Campaigns > Load tutorial.
+5. Storyteller: /quill quests > Guided tutorial > Load sample quest.
+   Existing campaign tutorial: GM tools > Prepare > Campaigns > Load tutorial.
    Player: stay in Quick play, or click any optional Player tab.
 
 Overwrite the existing StorytellersToolkit folder, not WTF. The saved
@@ -45,8 +59,8 @@ use STK4, preserving chapters and group checkpoints. Reusable module and
 encounter exports remain STK3. Older Quill versions cannot read STK4.
 Back up the entire WTF folder before downgrading.
 Retail and Forever have separate addon installations and saved data.
-Use STK4 campaigns, STK3 modules/encounters, WQS1, WQB1 and WQH1 to
-move supported records between the paired 0.10 releases; imports create
+Use WQQ1 quests, STK4 campaigns, STK3 modules/encounters, WQS1,
+WQB1 and WQH1 to move supported records between the paired 0.12 releases; imports create
 independent copies. STK4 requires Quill 0.10 or newer in either edition.
 Do not merge WTF folders between clients.
 
@@ -85,10 +99,51 @@ Highlighted tabs show the selected workspace/page/record. + New
 creates a record; arrows page through lists. Save or Discard draft
 before changing forms. Closing the window keeps the draft during this
 session, not through /reload. The gold caret blinks every 0.5 seconds;
-click between letters, select text and use arrows/Home/End and scroll.
+click between letters, drag the left mouse button to highlight text,
+then use normal Ctrl+C, Ctrl+X, Ctrl+V or Ctrl+A. Drag beyond the
+top/bottom of a multiline editor to extend the selection as it scrolls.
+Shift-click extends a selection; double-click selects a word.
+Read-only previews remain read-only. Selection alone never changes a
+draft or sends data. Use Select all for large transfer strings.
+Use arrows/Home/End and scroll for keyboard navigation.
 The window is draggable and scales down to fit smaller UI dimensions.
 
 WHAT'S NEW
+0.13.0: Private Adventure Journal, public WQJ1 updates (manual import),
+       optional reviewed character-sheet additions, editable suggested
+       destinations, duplicate guards and Ready Check consent reset.
+0.12.0: Campaign Builder: quest snapshots, chapter ordering, outcome
+       prerequisites, side quests, finales, validation, independent named
+       playthroughs and WQC1 design import/export. Optional Extended item,
+       document and NPC customization workflow from quests and campaigns.
+0.11.1: Optional Campfire Tales bridge: marked quest hooks, direct quest
+       preview, related designs and local adaptation history, completed
+       quest public recap editor, public session recap append and CFT
+       draft transfer. No new required addon, dice or player setup.
+0.11.0: Quest Designer is a standalone GM workspace with no campaign
+       required. Create/edit reusable quest hooks, ordered objectives,
+       optional dice/manual resolution, forward branches, optional steps,
+       NPC, endings and a handout. Guided in-game tutorial and original
+       WQQ1 sample. Search and convert adaptation-permitted Campfire Tales
+       tales/rumors directly into editable quest drafts. Review/playtest,
+       WQQ1 import/export, STK3 module export and independent adventure
+       or chapter builds preserve existing campaign progress. Optional
+       TRP3 Extended creator drafts. Same features in both client builds;
+       no extra player requirements or changed campaign package formats.
+0.10.2: Dedicated mouse-input surface in every editable scrollable text
+       box. Resolves the editor input routing reported in Player >
+       Optional sheets (all four multiline fields). Click, drag, Shift-click
+       and double-click are handled independently of native EditBox mouse
+       events, while selection and clipboard remain native. Scrolling,
+       read-only safeguards, 0.5-second caret and draft handling remain.
+       /quill status reports the last editor mouse action and byte count,
+       not the content of notes. Live client verification is still needed.
+0.10.1: Shared editor mouse-selection hotfix for both editions. Drag to
+       select forward/backward across words, visual wraps and lines,
+       including while scrolling. Native selected range supports copy,
+       cut, paste and replacement. Transfer boxes use lazy measured
+       row layout for large documents. Read-only, caret and draft
+       safeguards remain intact. No saved data or package format change.
 0.3: Streamlined workspaces and a live scene dashboard.
 0.4: Linked scene assets, goals/rewards, conditional branches and cues,
      objectives, clues, flags and private timeline.
@@ -759,7 +814,377 @@ Optional Campfire Tales bridge:
    paste a copy of public recap into a new Tale manually.
 4. No automatic CFT writes, private journal import or messages.
 
+OPTIONAL WAYWARD QUILL INTEGRATION | QUEST HOOKS AND PUBLIC RETELLINGS
+
+With Campfire Tales 0.2.11 and The Wayward Quill 0.11.1 installed in
+the same client, a tale can become a quest and a quest can become a tale.
+Both addons still work alone; neither requires TRP3 or the other addon.
+
+TRY IT: THE MISSING COMPASS
+1. In /cft, create a rumor called "The Missing Compass". Write:
+   "A traveler heard a compass chime near the crossroads at dusk."
+   Set permission Public and Save. Click Quest hook to mark it as an
+   idea for a future adventure. Click Quest hooks above the entry list
+   to filter your current shelf; click again to show all entries.
+2. Select the saved rumor, click Create quest, and review the projected
+   source in Quill. Click Create quest draft. Quill suggests three
+   editable, freeform objectives. Change them to suit your players.
+   Save & details: add an ending. Review & playtest or build an adventure.
+3. Return to the selected CFT rumor and click Related quests. Open a
+   linked design directly or view its adaptation date/history. Deleted
+   designs remain listed as Removed. Renaming a quest or editing a saved
+   rumor retains its local relationship. Existing older quest designs
+   are not automatically linked to entries; new adaptations are tracked.
+4. After reaching a success or alternate ending in Quill's playtest,
+   click Write public recap. For a locally built quest adventure, at
+   an ending scene go to Chronicles > Recap > Quest recap. Rewrite the
+   public ending as your group's in-character story. If you choose
+   Add public session recap, saved public session notes are appended;
+   remove unrelated events and spoilers. Private session notes and GM
+   secrets are never automatically included. Save public recap.
+5. Click Open CFT draft or open /cft > From Quill and select the recap.
+   Review title, body and retained source credit. It starts Private;
+   choose an appropriate permission and explicitly Save. Nothing is
+   automatically written to chat, offered to others or recorded by CFT.
+   If either addon has unsaved work, save or clear it first.
+
+PERMISSIONS AND LOCAL HISTORY
+Public, Retelling and Anonymous saved entries can be adapted. Personal,
+Confidential, Private and unaccepted offers cannot, even if marked
+as hooks. Anonymous sources show Anonymous credit. Only allowed
+story text and credit are projected; private notes, relay history and
+original lineage IDs stay in CFT. Quill rechecks the source on confirm.
+A changed permission blocks future adaptations; it does not erase a
+quest previously created with permission. Review existing adaptations
+with the original storyteller if their permission changes.
+Hook marks, source-link ledger (last 300 adaptations), locally built
+quest-ending mappings and public recap log (last 60 saved recaps) live
+in local SavedVariables, not portable CFT or WQQ1/STK3/STK4 packages.
+No cross-client sync. For full local restoration preserve your own
+SavedVariables while WoW is closed; never distribute them. CFT text
+backups continue to exclude restricted entries and all private notes.
+Older Quill versions lack the new bridge; old CFT entries are still
+eligible for the existing Quill From CFT importer, but use both new
+versions to get durable links and direct navigation. The new quest
+ending mappings apply to quest builds created with this update.
+
+For detailed live acceptance, see QA-Quest-Bridge.txt.
+
+ADVENTURE JOURNAL | OPTIONAL CHARACTER SHEET ADDITIONS (0.13.0)
+
+Your character sheet is never required. The journal is your own record
+of objectives, NPCs, locations, discoveries, decisions, consequences,
+rewards, achievements, abilities, conditions and session recaps.
+It does not access a storyteller's private campaign notes or secrets.
+
+PLAYER TUTORIAL: THE BROKEN COMPASS
+1. Open /quill journal, or Player > My adventures > Open adventure journal.
+   Use Choose adventure to filter by a bookmark, or All adventures.
+2. Click New personal entry. Enter or select an adventure context,
+   choose Reward as the entry type, then give it a title such as
+   "Recovered compass fragment". Record the words "A silver fragment
+   recovered from the old lighthouse." Click Save / preview entry.
+3. Select the entry. The Add to character sheet (optional) button is
+   available even if you have no saved sheet. Nothing is added by default.
+   You can keep the entry only in the journal. If you wish, choose Create
+   optional sheet, use + New, name the character and Save optional sheet.
+   Return to the journal when ready.
+4. Click Add to character sheet (optional) and choose a saved character.
+   Reward suggests Inventory; Ability suggests Attributes / abilities;
+   Condition suggests Conditions / clocks / resources; other kinds
+   suggest Personal notes. Click the destination button to cycle to
+   another section. Edit the proposed words using normal click, drag,
+   keyboard and clipboard controls.
+5. Click Review addition. Review the entire resulting section, then
+   Append to sheet only if you approve. Back / edit text and Cancel /
+   keep journal only leave your existing sheet unchanged.
+6. The journal shows which sheets/sections received the entry. A repeat
+   addition of the same entry version to the same sheet section is
+   blocked. If you revise a personal entry, older sheet text stays put;
+   you can choose whether to append a revised version.
+7. Reopen Optional sheets to check the result. Personal notes are
+   private and excluded from shareable exports. Other fields may be
+   included in approved Ready Checks or shareable sheet transfers.
+   Any existing Ready Check sharing consent for the edited sheet is
+   revoked; review Readiness before re-enabling it. No changes to TRP3
+   profiles or other players' sheets. Private WQS1 and WQB1 backups
+   contain the resulting ordinary sheet fields, not the journal ledger.
+   Back up WTF to preserve the full local journal and bookmarks.
+   Removing an entry or deleting a bookmark does not erase sheet text.
+   Detached journal entries remain available in All adventures.
+
+STORYTELLER TUTORIAL: SHARE A PUBLIC UPDATE
+1. GM tools > Run > Journal update (or /quill publish). The selected
+   campaign, group and chapter are suggested; review or edit them.
+2. Choose an entry type and status. Write an explicit public title
+   and text. For example choose Objective, Completed, "Find the
+   lighthouse" and "The group has found the keeper's missing compass."
+   Never include a planned twist or private GM information.
+3. Click Save / preview entry. Copy the complete WQJ1 text and pass it
+   to your players through a suitable external channel. This is a
+   manual import, not a live sync or automatic group broadcast.
+4. Each player opens /quill journal > Import public update, pastes the
+   complete WQJ1, and clicks Preview import. They can decline or accept
+   into an existing adventure or create a new personal bookmark.
+   Accepting saves only the journal entry; adding it to a character
+   sheet remains a separate, optional action. Existing bookmark
+   notes and chapter choices are not overwritten.
+5. Each WQJ1 is a one-time record, not an authenticated message or
+   a live edit to players' journals. Send subsequent updates as new
+   records; accepting identical codes twice is blocked. Only accept
+   updates from trusted storytellers. Players without Quill can still
+   participate normally via the game chat.
+
+See QA-0.13.0-journal.txt for native acceptance testing.
+
+CAMPAIGN BUILDER | QUESTS INTO ADVENTURES (0.12.0)
+
+Open /quill builder or GM tools > Prepare > Campaigns > Campaign Builder.
+The ordinary campaign editor remains available for freeform scene-based
+adventures. The Builder is for reusable quest-first campaigns.
+
+1. Start with a small story. Create and save two to four quests in
+   Quest Designer. Use a public hook, objectives and a success ending.
+   Alternate endings can be negotiated or fail-forward outcomes.
+2. New design: name the campaign, setting, synopsis, theme and suggested
+   group size. The first chapter is created for you. Add more chapters,
+   rename/reorder them, and select a chapter to add saved quests.
+   Each added quest is an independent snapshot with all objectives,
+   endings, GM notes, handout and source credit. Edit quest copy opens
+   a separate Quest Designer copy; Replace snapshot deliberately adopts
+   a saved quest. Existing runs and source quests stay unchanged.
+3. Quest rules: choose Main quest, Side quest or Campaign finale.
+   Choose up to two earlier prerequisites, then Any ending, Success,
+   or Alternate. All requires both, Any requires at least one.
+   No prerequisite means available at the start. Chapter order is
+   organizational, not a forced unlock. Side quests are optional.
+   A finale closes the run when its outcome is recorded.
+4. Validate campaign checks quest readiness, dependencies, reachability,
+   fallback endings, optional skips and capacity. Place finales after
+   their prerequisites and side stories. A route with no reachable
+   finale must be fixed before launch. Keep the first campaign small:
+   up to 8 chapters / 12 quests, using no more than the existing
+   campaign asset limits (80 scenes, 60 objectives, etc.).
+5. Start playthrough, name your group. This creates an independent
+   local adventure with mapped chapters. The playthrough displays
+   Available, Locked, Unavailable, Active, Completed, Alternate
+   ending and Closed. Starting an available quest creates its module
+   and scenes just when needed, not all locked branches at once.
+6. Use Run as usual. GM chooses outcomes, dialogue and dice, never
+   automatically sends chat. Use Campaign progress on Run to resume
+   the active quest, or record Success or Alternate explicitly
+   when the party has resolved it. Unlocks follow the design. The
+   campaign can be closed at a finale; earlier optional quests need
+   not be played. Create a new named playthrough for a second group
+   to explore other decisions. The design and first run remain intact.
+7. Export WQC1 to give another GM a complete reusable design with quest
+   snapshots. Import WQC1 previews the campaign and creates a fresh
+   independent design; it never starts play. This is GM material with
+   spoilers. WQQ1 single quests, STK3 modules and STK4 campaign backups
+   continue to work. WQC1 does not include playthrough data, and STK4
+   doesn't restore the new blueprint unlock ledger. Local SavedVariables
+   hold the design and run ledger; retain them for full local restore.
+
+TRY THE GUIDED SAMPLE: THE COMPASS BENEATH THE TIDE
+Guided tutorial > Load sample design. Chapter I has The Missing Compass
+and optional The Smuggler's Debt. Chapter II includes Rescue at Low Tide
+(Success prerequisite) and The Unsent Letter (Alternate prerequisite).
+Validate. Start Group A and record Success for The Missing Compass.
+Choose Rescue at Low Tide. Start Group B and record Alternate instead.
+The Unsent Letter is now available for Group B. Try revisiting both
+groups and the independent checkpoints. You can import the bundled
+Examples/CompassBeneathTheTide.wqc as a separate design too.
+
+OPTIONAL ROLEPLAY ASSETS | TRP3 EXTENDED
+A reminder appears when a quest is added. Select Optional RP assets
+in Campaign Builder, in the playthrough, or Review & playtest in
+Quest Designer. The older Extended quest workshop is still available
+under Library > Tools. You can ignore all of these without affecting
+campaign progress.
+
+- New roleplay item: name, icon and public description; preview and
+  copy native import if the supported version is present.
+- New readable document or Quest handout as item: make a readable
+  inventory object from authored public text (paged document).
+- New NPC customization: if a quest has a giver, its name and public
+  dialogue are prefilled. Or Convert saved cast from a live adventure.
+  Enter a public tooltip description, name, role and icon. GM reference
+  and private notes are not copied. Target an existing game creature
+  and click Use target ID, or enter the numeric game NPC ID manually.
+  With a valid ID the native export is an independent Extended campaign
+  shell containing the customized NPC; it does not create a new game
+  creature or modify an existing Extended campaign. Review in Extended
+  and transfer the customization to your intended campaign if desired.
+  Dialogue remains a manual cutscene/build plan, never automatically run.
+  A blank NPC ID allows the plan but not the native import.
+- Copy build plan works without Extended. For native drafts use supported
+  Extended 2.3.6 (1062) / 2.3.7 (1063) plus creation tools, with TRP3
+  integration enabled. Review, copy and explicitly import into Extended.
+  Native activation, dialogue setup, binding, rewards and progression
+  remain manual. No database writes, inventory grants or chat by Quill.
+
+Checked against the official Extended source for both supported tags:
+https://github.com/Total-RP/Total-RP-3-Extended/blob/2.3.7/totalRP3_Extended_Tools/Campaign/Editor/Normal.lua
+https://github.com/Total-RP/Total-RP-3-Extended/blob/2.3.6/totalRP3_Extended_Tools/Campaign/Editor/Normal.lua
+NPC customizations use the native campaign ND map, numeric creature ID
+string, name/title/description/icon fields. Offline native codec contract
+tests pass; actual in-game Extended imports remain live QA.
+
+See QA-0.12.0-campaign-builder.txt for native acceptance.
+
+QUEST DESIGNER | BUILD QUESTS FIRST (v0.11.0)
+
+Open /quill quests, or GM tools > Prepare > Campaigns > Quest Designer.
+You can also open GM tools > Library > Quest Designer. No campaign is
+required. Quests are reusable authored designs, separate from live
+adventures and Player's own adventure bookmarks. Nothing sends itself.
+
+YOUR FIRST QUEST: THE LANTERN AT THE CROSSROADS
+1. Click Guided tutorial and read the five steps. Load sample quest.
+   This adds an independent original example, editable and ready to
+   playtest. You can also import Examples/LanternCrossroads-Quest.wqq:
+   open the file in a text editor, copy the whole WQQ1 string, choose
+   Import quest, Preview import, read the public and GM content, and
+   Confirm. Cancel changes nothing.
+2. Click + New to make your own quest. Name it "The Lost Keepsake" and
+   enter a setting (optional), then write a hook: "A traveler lost a
+   treasured keepsake near the crossroads and asks for help." Why
+   should players care? What can go wrong? Save quest, or click
+   Save & objectives to save and move straight to the next step.
+3. Add two or three objectives. Click + Objective, enter a short name
+   and public task, and Save objective. Try:
+   - Talk: Ask the traveler what they remember.
+   - Investigate: Search where the keepsake was last seen.
+   - Choice: Follow the clue, negotiate, or return with the evidence.
+   Private GM notes can contain solutions and variations; do not put
+   spoilers in public task text. Use Move up/down to change order.
+   Freeform is default; External/manual works with any other resolution
+   system. Optional Local dice accepts d20, 2d6+3, etc., with optional
+   at-least DC; results are suggestions, not automatic story branches.
+   Complete defaults to Next; the last Next goes to success. Alternate
+   defaults to the alternate ending. Set Alternate to Next to fail
+   forward or choose a later objective for a branch. Optional objectives
+   can be skipped using Alternate (defaults to Next when changed to
+   Optional). All explicit links go forward to avoid accidental loops.
+   To move/delete a linked objective, adjust routes first. Save individual
+   objectives before switching. Done / close guards an unsaved objective;
+   Discard changes or X leaves unsaved edits out of the saved design.
+4. Save & details. Write a success ending and, optionally, an alternate
+   ending, NPC name and dialogue, prerequisites, creator credit, a
+   readable handout/clue, and private GM reference. Keep it simple: the
+   only required elements are name, hook, at least one objective with
+   a title and public task, and a reachable success ending.
+   Save details. The readiness checklist identifies missing work or
+   unreachable steps. Export drafts is allowed; play/build requires ready.
+5. Review & playtest. Start / restart, Begin quest, Complete or Alternate
+   each objective, Skip optional where enabled, then read the ending.
+   Optional dice never choose an outcome for you. Use Prepare passage
+   only if you choose to send public text; review channel and confirm
+   before sending. This local playtest does not save group progression.
+   Reopen the same saved quest to resume the session-local playtest.
+   Editing the design, reloading or restarting starts a new test.
+   Try the alternate path, a player surprise and diceless play.
+6. Export quest copies a WQQ1 package, including GM instructions.
+   Share only with storytellers. Import quest shows a readable preview
+   and adds an independent copy. For persistent play, Build into campaign
+   > New adventure creates a fresh campaign with a quest module, intro,
+   objective scenes, two endings and linked objectives/checks/NPC/handout.
+   Open the Run dashboard and play like existing Quill adventures.
+   Instead, Add to campaign chapter lets you pick an existing campaign
+   and chapter; the quest's content is appended as an independent module.
+   It does not replace live scenes, turn, roster or session history.
+   Export STK3 module gives reuse with the existing Packages importer.
+   Future edits to the standalone design do not change built copies.
+
+CAMPFIRE TALES TO QUESTS | NO COPYING MANUALLY
+1. In Campfire Tales, save or learn a Tale or Rumor. In Quill, choose
+   From CFT in Quest Designer (or Tools > Create quest from CFT).
+2. Search by title, location or author, filter All/Tale/Rumor and select
+   an entry. Read the hook and source credit in the preview. Only saved
+   Public, Retelling or Anonymous entries appear. Personal, Confidential,
+   Private, unknown permission and unsaved inbox content are excluded.
+3. Create quest draft. The title, location and permitted story prose
+   become the hook, with source credit and three editable objective ideas
+   suited to a tale or rumor. Source permission is rechecked on creation.
+   Rewrite the public hook if the story gives away the ending. Customize
+   objectives and write your own conclusion. Quill never writes to CFT,
+   copies private notes, received-from names, trails or lineage IDs.
+   Anonymous credit is Anonymous; review source prose for identifying
+   information. Public/Retelling credit remains in WQQ1, generated
+   modules/campaigns and Extended draft. Existing adapted copies are
+   independent; review original permission before distributing a version.
+4. Campfire Tales is optional. If there are no eligible entries, make a
+   normal quest or load the tutorial. No other addon or party is required.
+
+OPTIONAL IMMERSION
+Review & playtest > Extended draft creates a reviewed TRP3 Extended
+creator plan (and native Quick Object Import string if a supported
+Extended/tools version is installed). The native draft includes public
+quest steps, objective names, readable handout and source credit, but
+not private GM notes. Configure step progression, NPC/object bindings,
+branching and rewards manually in Extended. Never activate or distribute
+without reviewing. Rules, encounters and player choices stay GM-driven.
+The original Quill quest is always playable without Extended.
+
+CREATOR TIPS
+- Start with one interesting problem and two to four flexible objectives.
+- Give the party a reason to care, not a predetermined solution.
+- A clue can be a witness, item, location or contradiction; it need
+  not be a combat encounter. Use optional tasks for discovery and flavor.
+- Make an alternate ending useful: failure can uncover another lead.
+- Use simple dice only when uncertainty is fun. Never require a sheet.
+- Make several independent quests before combining them in chapters.
+  The future Campaign Builder will organize quest dependencies, recurring
+  NPCs, chapter progression and clean campaign publication.
+
+Standalone designs: 40 quests, up to 12 objectives each, 200,000-byte
+WQQ1 package limit. Back up individual quest packages or the WTF folder.
+STK4 campaign backups contain only materialized campaign content, not
+the separate quest design library. Existing STK1/2/3/4 and sheet formats
+are unchanged. WQQ1 requires Quill 0.11 or newer in either edition.
+Standalone playtest state is local/session-only; use Build into campaign
+for persistent adventure progress. No automatic player quest sync yet.
+
 LIVE TEST CHECKLIST
+QUEST DESIGNER (0.11.0) - see QA-0.11.0-quests.txt:
+- /quill quests on a fresh install with no campaign; complete the
+  in-game tutorial, create your own quest, save/edit/reopen and reload.
+- Verify selection/copy/paste and caret in hook, objective, GM notes,
+  outcomes and transfer fields. Read-only previews remain locked.
+- Test optional skip, diceless/manual/local-roll paths, alternate and
+  success endings; no automatic sends. Test WQQ1 preview/cancel/import,
+  malformed rejection, draft packages, and copy after reload.
+- Search CFT by type/title; adapt Public/Retelling/Anonymous tale and
+  rumor, reject restricted entries, confirm no identity/private leaks.
+- Build standalone into a fresh adventure and into a chosen existing
+  chapter. Confirm refs, no change to active scene/turn/history; run,
+  reload, resume, import exported STK3. Optional Extended draft, native
+  import only with supported addon; other players need no addon.
+EDITOR HOTFIX (0.10.2) - test on the native client:
+- Player > Optional sheets > + New: type "The lantern burns brightly."
+  in Personal notes, Attributes / abilities, Inventory / belongings and
+  Conditions / clocks / resources. On each field, drag over "lantern".
+  Release, Ctrl+C, then paste into another editable field. Reverse drag,
+  click between letters, Shift-click, double-click, Ctrl+X and Ctrl+A.
+  Save, reopen and verify the intended changes. Use the wheel and drag
+  beyond the viewport to extend selection in a long field.
+- /quill status should say "editor mouse: released 7 bytes" immediately
+  after selecting "lantern" with the mouse. Report the status and client
+  edition if drag fails; it contains no private note content.
+- Player > Quick play: create a disposable note containing multiple
+  lines, wrapped words and accented text. Drag left-to-right, right-to-left,
+  over a line break, and across wrapped lines. The highlight must follow
+  the pointer. Release and Ctrl+C, paste into a new field; the copied words
+  must match the selection exactly. Select a word and replace with typing
+  or Ctrl+V; Ctrl+X removes only the selected text.
+- Drag above/below a long note to scroll. Release outside the box,
+  change focus, close the page, and reopen. Dragging must stop and the
+  caret must not get stuck. A simple click still places the cursor.
+- Repeat on GM narration/private notes, a handout and
+  an import/export transfer box. Read-only previews cannot be edited.
+  Selection and copying alone must not mark a saved record as dirty.
+- See QA-0.10.2-selection.txt for regression coverage. These are live-client
+  checks; the offline tests simulate selection and clipboard replacement.
 0. /reload and verify the gold quill icon is visible. Left-click to
    open/close; right-click to open GM tools. Drag around the map;
    reload to confirm position. Hide then reload; use /quill minimap
@@ -855,6 +1280,7 @@ LIMITS & PRIVACY
 60 flags, 60 handouts, 24 rulesets, 240 timeline records, 30 cues/NPC.
 Player: 24 sheets, 100 notes (rejects new note at cap), 100 handouts,
 40 personal adventure bookmarks.
+GM standalone library: 40 quests, 12 objectives per quest.
 Most long fields 12,000 bytes; chat slices up to 240 after pipe escaping.
 Package and sheet backup page cap 200,000; WQH1 import cap 80,000. Ready projection title
 100, concept 200, each attributes/inventory/conditions 350 bytes.
@@ -870,7 +1296,8 @@ No attempt is made to bypass Blizzard messaging or secret-value rules.
 THANK YOU
 Daniel, Joanna, Rani and Cait: thank you for your prior Campfire Tales
 feedback, which informed the editing, sharing and privacy design.
-The Wayward Quill v@project-version@ alpha needs live testing in both clients.
+This alpha needs live testing in both Forever and Retail.
+Quest Designer model/UI simulation passed; native client acceptance still pending.
 
 Support development (optional):
 https://ko-fi.com/bc2026
@@ -879,7 +1306,7 @@ All example prose is original unofficial roleplaying fiction.
 The Wayward Quill is not affiliated with or endorsed by Blizzard.
 
 NAVIGATION TROUBLESHOOTING (alpha)
-If a tab does not respond, check the header shows your edition and v@project-version@.
+If a tab does not respond, check the header version matches this release.
 Title-strip dragging is intentional; navigation buttons use left-click.
 Real unsaved text or a visible dialog must be saved/closed/discarded
 before changing sections. Programmatic refreshes do not create drafts.

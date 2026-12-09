@@ -1,5 +1,5 @@
 ## Interface: 120107
-## Title: The Wayward Quill (Retail)
+## Title: The Wayward Quill
 ## Notes: A Storyteller's Toolkit. Not every road is charted. Not every story is written.
 ## Version: @project-version@
 ## OptionalDeps: totalRP3, totalRP3_Extended, totalRP3_Extended_Tools, CampfireTales
@@ -21,6 +21,11 @@ Player.lua
 TRPBridge.lua
 Ready.lua
 Interop.lua
+Quest.lua
+QuestBridge.lua
+HorizonBridge.lua
+Blueprint.lua
+AdventureJournal.lua
 Generators.lua
 Demo.lua
 Editor.lua
@@ -28,5 +33,8 @@ Extended.lua
 ExtendedUI.lua
 Director.lua
 CampaignUI.lua
+QuestUI.lua
+BlueprintUI.lua
+JournalUI.lua
 UI.lua
 Minimap.lua
