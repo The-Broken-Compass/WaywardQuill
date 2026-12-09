@@ -2,11 +2,30 @@ local _,ST=...
 -- Read-only interoperability. Explicit permission, no automatic imports or sends.
 function ST.campfireHooks()
     local out={}
+    local bridge=ST.campfireBridge and ST.campfireBridge()
+    if bridge then
+        local sources=ST.call(bridge.sources)
+        if type(sources)~="table" then return out end
+        for _,r in ipairs(sources) do
+            if type(r)=="table" and ST.validCampfireKey(r.key) and r.id=="hook:"..r.key
+                and (r.permission=="Public" or r.permission=="Retelling" or r.permission=="Anonymous") then
+                local title,body=ST.clean(r.title,100),ST.clean(r.body,12000)
+                if title~="" and body~="" then
+                    out[#out+1]={id=r.id,key=r.key,hook=r.hook==true,title=title,body=body,
+                        author=r.permission=="Anonymous" and "Anonymous" or ST.clean(r.author,100),
+                        permission=r.permission,kind=r.kind=="Rumor" and "Rumor" or "Tale",location=ST.clean(r.location,150)}
+                end
+            end
+        end
+        return out
+    end
+    -- Refuse a loaded mismatched bridge rather than bypassing its protections.
+    if BrokenCompassCampfireBridge then return out end
     if type(CampfireTalesDB)~="table" or type(CampfireTalesDB.entries)~="table" then return out end
     for _,r in ipairs(CampfireTalesDB.entries) do
         if type(r)=="table" and not r.private and (r.permission=="Public" or r.permission=="Retelling" or r.permission=="Anonymous") then
             local title,body=ST.clean(r.title,100),ST.clean(r.body,12000)
-            if title~="" and body~="" then out[#out+1]={id="hook:"..(#out+1),title=title,body=body,author=r.permission=="Anonymous" and "Anonymous" or ST.clean(r.author,100),permission=r.permission} end
+            if title~="" and body~="" then out[#out+1]={id="hook:"..(#out+1),title=title,body=body,author=r.permission=="Anonymous" and "Anonymous" or ST.clean(r.author,100),permission=r.permission,kind=r.kind=="Rumor" and "Rumor" or "Tale",location=ST.clean(r.location,150)} end
         end
     end
     return out

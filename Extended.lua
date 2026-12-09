@@ -56,6 +56,30 @@ function ST.extendedAsset(kind,title,body,texture)
     if not ic then return nil,"Use an icon filename (no path), or a numeric texture ID." end
     return {kind=kind,title=name,body=prose,icon=ic}
 end
+-- Extended customizes an existing game NPC via its campaign ND map.
+-- 2.3.7 Campaign/Editor/Normal.lua:onNPCSaved uses string creature IDs and NA/FT/DE/IC.
+function ST.extendedNPC(title,role,description,dialogue,npcID,texture)
+    local name=text(title,100); local id=ST.clean(npcID,12)
+    local ic=icon(texture,"inv_misc_questionmark")
+    if name=="" then return nil,"Enter the NPC's roleplay name." end
+    if id~="" and (not id:match("^%d+$") or not ST.integer(id,1,999999999)) then return nil,"Use a positive numeric game NPC ID, or leave it blank for a manual plan." end
+    if not ic then return nil,"Use an icon filename or numeric texture ID." end
+    return {kind="NPC",title=name,role=text(role,150),body=text(description,12000),dialogue=text(dialogue,12000),
+        npcID=id~="" and tostring(tonumber(id)) or "",icon=ic}
+end
+function ST.extendedTargetNPCID()
+    local guid=ST.call(UnitGUID,"target")
+    if type(guid)~="string" then return nil,"Target a game NPC first." end
+    local id=guid:match("^Creature%-[^%-]+%-[^%-]+%-[^%-]+%-[^%-]+%-(%d+)%-")
+    if not id or not ST.integer(id,1,999999999) then return nil,"Target an existing game creature, or enter its NPC ID manually." end
+    return id
+end
+function ST.extendedCast(c,id,npcID,texture)
+    local n=c and ST.record(c,"npc",id)
+    if not n then return nil,"Choose a saved cast member." end
+    -- Cast description is GM reference, not public. Require a fresh public description.
+    return ST.extendedNPC(n.title,n.role,"",n.dialogue,npcID or "",texture or "")
+end
 function ST.extendedHandout(c,id)
     local h=c and ST.find(c.handouts,id)
     if not h then return nil,"Choose a saved handout." end
@@ -64,14 +88,7 @@ end
 local function block(list,s)
     list[#list+1]=s
 end
-function ST.extendedQuest(c,moduleID,linear)
-    if not c or ST.campaign(c.id)~=c then return nil,"Choose a saved campaign." end
-    local scope,title=c,c.title
-    if moduleID then
-        local m=ST.asset(c,"module",moduleID)
-        if not m then return nil,"Choose a saved module." end
-        scope=ST.closure(c,m,"Module"); title=m.title
-    end
+local function buildQuestScope(scope,c,title,linear)
     if #scope.scenes==0 then return nil,"Save at least one scene first." end
     if #scope.scenes>80 or #scope.handouts>60 then return nil,"Split this into smaller modules." end
     local q={kind="Quest",title=text(title,100),linear=linear==true,steps={},documents={},objectives={},map={}}
@@ -117,9 +134,31 @@ function ST.extendedQuest(c,moduleID,linear)
     for _,encounter in ipairs(scope.encounters or {}) do block(q.map,"Encounter to stage manually: "..text(encounter.title,100)) end
     return q
 end
+function ST.extendedQuest(c,moduleID,linear)
+    if not c or ST.campaign(c.id)~=c then return nil,"Choose a saved campaign." end
+    local scope,title=c,c.title
+    if moduleID then
+        local m=ST.asset(c,"module",moduleID)
+        if not m then return nil,"Choose a saved module." end
+        scope=ST.closure(c,m,"Module"); title=m.title
+    end
+    return buildQuestScope(scope,c,title,linear)
+end
+function ST.questExtendedSpec(q)
+    local scope,e=ST.questModule(q); if not scope then return nil,e end
+    local spec,err=buildQuestScope(scope,scope,scope.title,false)
+    if spec and ST.questCredit(q)~="" then spec.credit=text(ST.questCredit(q),400); table.insert(spec.map,1,spec.credit) end
+    return spec,err
+end
 function ST.extendedPreview(spec)
     local out={"CREATOR REVIEW ONLY. Do not distribute until all content has been reviewed.","Name: "..spec.title}
-    if spec.kind~="Quest" then
+    if spec.kind=="NPC" then
+        block(out,"Type: Campaign NPC customization | Icon: "..tostring(spec.icon))
+        block(out,"Game NPC ID: "..(spec.npcID~="" and spec.npcID or "Not bound; select an existing game NPC in Extended."))
+        block(out,"Title / role: "..spec.role.."\nPublic description: "..spec.body)
+        block(out,"PUBLIC DIALOGUE PLAN (manual cutscene / dialogue setup)\n"..spec.dialogue)
+        block(out,"Native import is a new campaign shell with this NPC customization, not a spawned creature. Review the ID and copy the customization into your intended Extended campaign. No quest, chat, dialogue trigger or reward is activated.")
+    elseif spec.kind~="Quest" then
         block(out,"Type: "..spec.kind.." | Icon: "..tostring(spec.icon))
         block(out,spec.body)
     else
@@ -181,9 +220,18 @@ local function newID(a)
     error("Failed to reserve a fresh native ID",0)
 end
 local function build(a,id,s)
+    if s.kind=="NPC" then
+        local root=template(a.tools.getCampaignData)
+        root.BA.NA=ST.clean("NPC draft: "..s.title,100)
+        root.BA.DE="Creator draft. Bind this existing NPC and configure dialogue in Extended."
+        root.QE={}; root.IN={}
+        root.ND={[s.npcID]={NA=s.title,FT=s.role,DE=s.body,IC=s.icon}}
+        return root
+    end
     if s.kind~="Quest" then return item(a,id,s) end
     local root=template(a.tools.getCampaignData)
     root.BA.NA=s.title; root.BA.DE=s.linear and "Roleplay adventure prepared with The Wayward Quill. Review with your storyteller." or "CREATOR DRAFT: configure quest progression before play."
+    if s.credit and s.credit~="" then root.BA.DE=root.BA.DE.."\n"..s.credit end
     root.QE={}; root.IN={}
     local q=template(a.tools.getQuestData)
     q.BA.NA=s.title; q.BA.DE=s.linear and "Use Interact after completing each scene to continue." or "Creator draft. Storyteller must configure progression before play."
@@ -211,6 +259,10 @@ local function build(a,id,s)
     return root
 end
 function ST.extendedExport(spec)
+    if type(spec)~="table" then return nil,"Choose a reviewed asset." end
+    if spec.kind=="NPC" and (type(spec.npcID)~="string" or not spec.npcID:match("^%d+$") or not ST.integer(spec.npcID,1,999999999)) then
+        return nil,"A valid game NPC ID is required for a native NPC draft; copy the manual build plan instead."
+    end
     local ok,code,id=pcall(function()
         local a,e=api(); if not a then return nil,e end
         local preview,err=ST.extendedPreview(spec); if not preview then return nil,err end

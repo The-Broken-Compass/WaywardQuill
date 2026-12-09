@@ -193,6 +193,10 @@ function ST.buildAdvancedUI(U)
     run.controls.runMinus=a(run.right,"-1 HP",410,-406,83,function() changeEncounter(function(c) return ST.adjustHP(c,c.turn,-1) end) end)
     run.controls.runPlus=a(run.right,"+1 HP",500,-406,83,function() changeEncounter(function(c) return ST.adjustHP(c,c.turn,1) end) end)
     a(run.right,"Roster",590,-406,83,function() ST.navigate("Encounters") end)
+    a(run.right,"Campaign progress",410,-447,263,function()
+        if ST.blueprintUI then ST.blueprintUI.openCurrent(camp()) end
+    end)
+    a(run.right,"Journal update",410,-480,263,function() if ST.journalUI then ST.journalUI.openGM(camp()) end end)
     local runKey="npcs"; local keys={Cast="npcs",Checks="checks",Encounters="encounters",Objectives="objectives",Clues="clues",Handouts="handouts",Flags="flags"}
     local runRows={}; local runOffset=0; local runList={}
     local assetKinds={"Cast","Checks","Encounters","Objectives","Clues","Handouts","Flags"}
@@ -346,6 +350,7 @@ function ST.buildAdvancedUI(U)
     lab(quick.right,"New to roleplay? Start with conversation. No setup is required.",15,-454,"GameFontHighlightSmall")
     local sheet=subform(player,{{"title","Character / profile name",15,-9,658,nil,100},{"concept","Concept (optional)",15,-59,658,nil,300},{"notes","Personal notes",15,-112,322,115,12000},{"abilities","Attributes / abilities (free text)",350,-112,323,115,12000},{"inventory","Inventory / belongings",15,-255,322,100,12000},{"conditions","Conditions / clocks / resources",350,-255,323,100,12000}})
     playerForms["Optional sheets"]=sheet
+    lab(sheet.right,"My adventures > Open adventure journal: optionally add discoveries, rewards and skills here.",15,-389,"GameFontHighlightSmall")
     a(sheet.right,"Save optional sheet",15,-407,250,function()
         local id=not isNew() and selected() or nil; local wasShared=id and ST.db.player.readyShare and ST.db.player.readySheet==id; local r,e=ST.saveSheet(raw(sheet),id)
         if r and wasShared then saveResult(r,e); notice("Sheet updated; review Readiness to enable sharing again.")
@@ -642,7 +647,10 @@ function ST.buildAdvancedUI(U)
     a(tools.right,"Save as NPC",455,-217,218,function() local c=camp(); local t=ST.clean(generated:GetText(),12000); if t~="" then local r,e=ST.upsert(c,"npc",{title=ST.clean(t,70),description=t}); if r then ST.navigate("Cast",r.id) else notice(e) end end end)
     lab(tools.right,"OPTIONAL CAMPFIRE TALES BRIDGE",15,-279,"GameFontNormalLarge")
     local hookStatus=lab(tools.right,"",15,-310,"GameFontHighlightSmall"); hookStatus:SetWidth(658)
-    a(tools.right,"Choose permitted hook",15,-344,315,function()
+    a(tools.right,"Create quest from CFT",15,-344,315,function()
+        if ST.questUI and ST.navigate("Quests") then ST.questUI.fromCampfire() end
+    end)
+    a(tools.right,"Adapt hook as scene",15,-375,315,function()
         local c=camp(); local hooks=ST.campfireHooks()
         if #hooks==0 then notice("No eligible Campfire Tales entries found."); return end
         choose(hooks,nil,function(r) ask("Create a GM-only adaptation draft from "..r.title.."? Credit: "..r.author,function()
@@ -655,9 +663,9 @@ function ST.buildAdvancedUI(U)
         a(m,"Prepare CFT backup",15,-170,580,function() local data,e=ST.campfireRecap(c,title:GetText(),author:GetText()); if data then m:Hide(); U.showText(data,"PUBLIC session recap only. Paste into Campfire Tales backup import; review first.",false) else notice(e) end end)
         m:HookScript("OnHide",function() title:ClearFocus(); author:ClearFocus(); U.unregisterModal(m) end); U.showModal(m)
     end)
-    lab(tools.right,"Public, Retelling, Anonymous hooks only. No private notes or source trail.",15,-393,"GameFontHighlightSmall")
-    lab(tools.right,"No automatic chat, transfer, or Campfire Tales database changes.",15,-419,"GameFontHighlightSmall")
-    ST.buildExtendedUI(U,tools)
+    lab(tools.right,"Public, Retelling, Anonymous hooks only. No private notes or source trail.",15,-408,"GameFontHighlightSmall")
+    lab(tools.right,"No automatic chat, transfer, or Campfire Tales database changes.",15,-434,"GameFontHighlightSmall")
+    ST.extendedUI=ST.buildExtendedUI(U,tools)
     tools.new:Hide()
     local D={}
     function D.list(view,c)

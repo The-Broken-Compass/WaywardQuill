@@ -21,6 +21,11 @@ Player.lua
 TRPBridge.lua
 Ready.lua
 Interop.lua
+Quest.lua
+QuestBridge.lua
+HorizonBridge.lua
+Blueprint.lua
+AdventureJournal.lua
 Generators.lua
 Demo.lua
 Editor.lua
@@ -28,5 +33,8 @@ Extended.lua
 ExtendedUI.lua
 Director.lua
 CampaignUI.lua
+QuestUI.lua
+BlueprintUI.lua
+JournalUI.lua
 UI.lua
 Minimap.lua

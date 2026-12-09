@@ -1,0 +1,64 @@
+THE WAYWARD QUILL | CAMPAIGN BUILDER v0.12.0 ALPHA
+Forever 0.12.0-forever.1 / Retail 0.12.0-retail.1
+CFT 0.2.11 remains optional and compatible. Keep editions separated.
+
+LIVE ACCEPTANCE (repeat in each client)
+1. Install the matching Quill build, retain SavedVariables, /reload.
+   /quill starts in Player as before. /quill status shows 0.12.0.
+   /quill builder opens GM Campaign Builder even with no live adventure.
+2. Guided tutorial > Load sample design > Validate campaign.
+   Read the chapters and rules, choose a quest and inspect its snapshot.
+   Check that opening or validating doesn't add a live campaign or send chat.
+3. New design: name, setting, theme, recommended size, synopsis. Test the
+   shared cursor, click-drag selection, scrolling, copy/paste and editing.
+   Add/rename/reorder chapters, add saved quests, move them to another chapter,
+   replace a snapshot. Edit quest copy creates an independent quest.
+   The standalone source quest and existing playthroughs stay unchanged.
+4. Quest rules: mark a side quest and finale. Set prerequisites (Any ending,
+   Success, Alternate). Test two rules with All or Any. Try to move a
+   prerequisite after its dependent or delete it: action is rejected.
+   Validate with no finale, an incomplete quest, an unreachable route and
+   a route where skipping a side quest leaves no finale. Fix and revalidate.
+5. Export WQC1 and import with Preview import. Cancel leaves no new design;
+   Import design copy creates independent chapters/snapshots. Import a
+   corrupted code and try an over-limit design. No effects run.
+6. Start playthrough > enter Group A. Only unlocked quests can be started.
+   Select the lead quest, Start selected quest opens Run, with its own
+   module and chapter. Use ordinary GM narration, choices and optional dice.
+   Navigate away, /reload, reopen Campaign progress and Resume active quest.
+   Check exact scene checkpoint. Record success explicitly. Only the success
+   route becomes available. Optional side quest can be left untouched.
+7. Start a separate Group B from the design. Record Alternate for the lead;
+   ensure the other finale is available. Play the finale and Record either
+   ending. Group B completes without changing group A or the design.
+   Check the run chooser and ordinary Adventure hub. Save/reload.
+8. Optional RP assets from a quest: New roleplay item, New readable document,
+   Quest handout as item, New NPC customization (prefilled quest giver when
+   defined), Convert saved cast (name/role/public dialogue only; GM description
+   and notes must not be copied). New item and NPC draft work without a
+   linked live campaign. Copy build plan works without Extended.
+9. With supported Extended 2.3.6 or 2.3.7 and creation tools enabled, create
+   an item and review the native import. Copy native import, then use
+   Extended database > Quick import object to review/confirm. Verify
+   name/description/icon. No automatic item grants or activation.
+10. Target an existing game NPC or enter its positive numeric NPC ID.
+    Add a public description, role and dialogue. Preview and Copy native
+    import. Review in Extended, confirm an independent campaign shell,
+    inspect its custom NPC entry (name/title/icon/tooltip). Bind the intended
+    NPC carefully in the intended campaign; configure dialogue/cutscenes
+    separately. A blank ID supports only the manual plan. No game creature
+    is spawned, no existing native campaign overwritten, no automatic chat.
+11. Disable Extended and CFT: build/start campaign and use Player tools.
+    Re-enable CFT 0.2.11: retest source adaptation and recap-to-tale workflow.
+    GM only: WQC1 contains quest spoilers and GM notes, but no group results
+    or personal sheets. STK4 retains the live campaign assets and recap;
+    builder progression ledger remains local SavedVariables.
+12. Live group session: one GM, two ordinary chat players, optionally one
+    TRP3/Extended player. Run sample and a custom quest, use channel confirmation,
+    optional handouts/ready, and record one branch outcome. Verify Player
+    still starts simple, and no required dice/sheets/companions.
+
+Report edition/version, expected vs actual, exact steps, /quill status and
+first Lua error if available; no private exports in reports. Offline tests
+are models and simulated UI; real client layout, mouse and clipboard,
+native Extended import, activation and multiplayer are not yet verified.

@@ -1,4 +1,46 @@
-# The Wayward Quill package formats (STK4, STK3, STK2, WQH1, WQS1, WQB1)
+# The Wayward Quill package formats (STK4, STK3, STK2, WQH1, WQS1, WQB1, WQQ1)
+
+
+## WQQ1 standalone quest design (v0.11.0, Forever and Retail)
+
+Prefix `WQQ1:` followed by a UTF-8 JSON object:
+`{"format":"WQQ1","kind":"Quest","quest":{...}}`. A maximum of 200,000
+bytes per package. Import via Quest Designer, not Library > Packages.
+It creates an independent quest design; no automatic execution,
+campaign creation, networking or live state. Drafts may be exported;
+readiness checks gate playtest and campaign materialization.
+
+Quest fields (all text, max bytes): title (100, required), location
+(150), hook (12000), author (100), giver (100), dialogue (3000),
+prerequisites (2000), success/failure/notes (4000 each), handoutTitle
+(100), handout (6000). `objectives` is an ordered JSON array of 0–12
+objects. Each objective has a unique local `step_N` ID, title (100),
+task/notes (4000 each), kind (Investigate, Talk, Travel, Find, Challenge,
+Choice, Other), method (Freeform, Local dice, External/manual), dice
+(100), optional DC (whole -60000 to 60000, represented as a string),
+optional (boolean), complete and alternate route (next, success,
+failure or a later objective ID). Missing route defaults are Next and
+Alternate ending (or Next for optional objectives). The last Next
+goes to success. No backward or missing links. Validate IDs, arrays,
+text bounds and UTF-8; no scripts, real combat actions or arbitrary
+execution. Readiness requires hook, nonempty objective task(s),
+reachable success ending, no unreachable objectives.
+
+Optional `source` object contains only title (100), author (100),
+kind (Tale/Rumor), permission (Public/Retelling/Anonymous). Anonymous
+author becomes Anonymous. Unknown/restricted permissions are rejected.
+Original CFT IDs, received-from metadata, private notes and trail
+are not projected. CFT source is checked again when adapting a saved
+entry; already created designs are independent.
+
+WQQ1 is a GM-author package and may contain private authored solutions
+and notes. It contains no player sheets, current playtest state,
+recaps, live roster, campaign IDs or personal bookmarks. Quest IDs are
+allocated anew on import, with local objective references intact.
+No change to existing campaign/package formats. Build into campaign
+produces normal validated STK3 module content and independent scene
+IDs. STK4 then backs up the materialized campaign, not standalone
+quest designs. Export WQQ1 separately for quest library backup.
 
 ## STK4 private campaign backup in v0.10 (Retail and Forever)
 
@@ -294,3 +336,40 @@ profile only through an explicit local action after import.
 The WQREADY1 wire projection is unchanged: title, concept, abilities,
 inventory, conditions and a truncation flag. Optional identity text
 and icon are not added to the ready-check wire format.
+
+
+### WQC1 | reusable quest-first campaign design (0.12.0)
+
+Prefix WQC1: + JSON, top-level format 'WQC1', kind 'Campaign design',
+design object. Maximum 200,000 bytes. Fields: title (100), setting
+(150), synopsis (4000), themes (200), group (80), all strings.
+chapters: array of 1..8 id/title objects; portable chapter_N IDs.
+nodes: array of up to 12 id/chapter/code/optional/finale/mode/gates
+objects. IDs quest_N; chapter references chapter_N; code is an entire
+validated WQQ1 quest design string. optional/finale booleans, mutually
+exclusive. mode All or Any. gates array of up to two distinct id/outcome
+pairs; outcome Any ending, Success or Alternate. Gates must refer to
+earlier quests in chapter/list order. Import validates nested WQQ1 and
+references, creates fresh local IDs and independent copies. Incomplete
+designs can be imported as drafts but cannot start play until validated.
+No Lua or workflows executed. GM spoilers included; not a player package.
+No live progress, source link keys, roster, player sheets or history.
+STK4 remains the materialized adventure backup, not WQC1 unlock ledger.
+
+### WQJ1 | public Adventure Journal update (0.13.0)
+
+Prefix WQJ1: + JSON object; maximum 20,000 bytes. Exact keys: format
+(WQJ1), publication (opaque unique string up to 100 bytes), campaign,
+group, chapter, quest, title (100 bytes each), body (4,000 bytes),
+kind (one of the journal entry types), status (Recorded, Active,
+Completed, Alternate, Failed). Campaign, title and body are required.
+Strict JSON/UTF-8 validation; unknown fields are rejected. A publisher
+must explicitly enter public text; no GM notes, quest scripts, hidden
+flags, sheet data, campaign backup or private player data serialized.
+Manual copy/paste only, no sender authentication or execution. Accept
+records a public update in the private player journal only; duplicate
+publication IDs are rejected while present. No existing sheet or
+bookmark is overwritten. Separate reviewed append to one selected
+sheet field creates ordinary sheet text; no new WQS1/WQB1 fields.
+Journal entries and append receipts are local SavedVariables, not
+portable sheet transfer metadata.

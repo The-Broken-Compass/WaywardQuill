@@ -64,6 +64,7 @@ function ST.init()
     d.schema=3 ST.db=d
     if ST.migrateContent then for _,c in ipairs(d.campaigns) do ST.migrateContent(c) end end
     if ST.initPlayer then ST.initPlayer() end
+    if ST.questList then ST.questList() end
 end
 function ST.find(list,id)
     if type(list)~="table" then return nil end

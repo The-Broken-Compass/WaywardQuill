@@ -2,6 +2,23 @@
 
 All notable changes to The Wayward Quill. Newest first. Releases up to 0.9.5 target WoW: Forever (Interface 16001); 0.10.0 onwards ships one package for Forever and Retail.
 
+## [0.13.2] - beta, Forever and Retail
+
+Upstream released 0.10.1 to 0.13.2 as paired Forever and Retail builds. The Lua is identical in both apart from the version and edition, so this stays one package.
+
+### Added
+
+- Quest Designer (0.11): `/quill quests` opens it, no campaign needed. Objectives (talk, investigate, choice and freeform), optional dice checks, success and alternate endings, and a playtest mode that never sends anything or touches live campaigns. Quests travel as WQQ1 packages; see `Examples/LanternCrossroads-Quest.wqq`.
+- Campaign Builder (0.12): `/quill builder` lays out chapters from saved quests, with side quests, a finale and prerequisites, then builds a live adventure from the design. See `Examples/CompassBeneathTheTide.wqc`.
+- Adventure Journal (0.13): `/quill journal` keeps a player's rewards, abilities, conditions and discoveries, with or without a character sheet. Adding an entry to a sheet always shows the result first. `/quill publish` lets the GM write public updates for the group.
+- Campfire Tales bridge (with Campfire Tales 0.2.11 or later): turn a permitted tale into a quest draft, see which quests came from which tale, and send a public recap of a finished quest back to Campfire Tales as a Private draft.
+- Quiet Horizon bridge (with Quiet Horizon 0.5.1 or later): `/quill horizon` or Horizon illustrations in GM tools opens the illustrations linked to the selected campaign, quest, scene, encounter or module. No progress, story text or notes go across.
+
+### Changed
+
+- Text editing (0.10.1, 0.10.2): drag selection, Shift-click, double-click, copy, cut and paste now work in every multiline field, including the Player sheet fields. Read-only previews stay read-only.
+- Upstream QA notes for these releases are in `docs/qa/`.
+
 ## [0.10.0] - beta, Forever and Retail
 
 Upstream released this as 0.10.0-forever.1 and 0.10.0-retail.2. The Lua was already identical apart from the version and edition, so the two are now one package.

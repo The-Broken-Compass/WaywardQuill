@@ -9,6 +9,7 @@ ignore = {
 
 -- Written by the addon.
 globals = {
+    "BrokenCompassQuillBridge",
     "StorytellersToolkitDB",
     "SLASH_STORYTELLERSTOOLKIT1",
     "SLASH_STORYTELLERSTOOLKIT2",
@@ -20,6 +21,7 @@ globals = {
 
 -- Read from the game client or optional addons.
 read_globals = {
+    "BrokenCompassCampfireBridge",
     -- Client functions
     "CreateFrame",
     "GetCursorPosition",
