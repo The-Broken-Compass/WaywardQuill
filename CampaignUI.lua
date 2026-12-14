@@ -348,7 +348,8 @@ function ST.buildCampaignUI(U)
     gmButtons[2]=a(U.frame,"Chapters",497,-12,90,function() if U.allow() then openChapters() end end)
     gmButtons[3]=a(U.frame,"Resume",594,-12,91,function() local c=U.camp(); if U.allow() and c then U.switchCampaign(c.id,true) end end)
     for _,b in ipairs(gmButtons) do b:SetFrameLevel(U.frame:GetFrameLevel()+12); b:Hide() end
-    local personal=a(U.playerNav,"My adventures",576,0,140,function() if U.allow() and U.view()=="Player" then showPersonal() end end)
+    local personal=a(U.playerNav,"My adventures",0,-128,126,function() if U.allow() and U.view()=="Player" then showPersonal() end end)
+    ST.bookmark(personal)
     return {
         layout=function(c,isPlayer)
             for _,b in ipairs(gmButtons) do if isPlayer then b:Hide() else b:Show() end end

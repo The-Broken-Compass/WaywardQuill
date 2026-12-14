@@ -45,11 +45,20 @@ When upgrading, overwrite the `StorytellersToolkit` folder and leave `WTF` alone
 | `/quill journal` | Open the Adventure Journal |
 | `/quill publish` | Write a public update for your group |
 | `/quill horizon` | Open the selected record's illustrations in Quiet Horizon |
+| `/quill workshop` | Open the Workshop: NPC compendium, living encounters, sending handouts |
+| `/quill offers` | Review handouts other players sent you |
+| `/quill tutorial` | Start or resume the guided lessons |
+| `/quill text 100`, `125`, `150` | Set editor text size |
+| `/bccreator` | Creator Library: adventure templates, modules, encounters and BCRS1 rulesets |
+| `/bc` | Connected Compass hub for the installed Broken Compass addons |
 | `/quill minimap show`, `hide`, `reset` | Show, hide or reset the minimap button |
 | `/quill status` | Print the current page, draft flag and open dialog, for bug reports |
 | `/quill help` | List the commands |
 
 ## Getting started
+
+The addon folder has `START-HERE.txt` (the lessons in text), `REFERENCE.txt` (full walkthroughs), `ROLEPLAY-CARD.txt` and `COLLECTION-START.txt`.
+
 
 - **Storyteller:** GM tools > Prepare > Campaigns > Load tutorial. The Lantern Road is a short original Duskwood mystery that walks through every part of the toolkit.
 - **Player:** stay in Quick play, or open any of the optional Player tabs.

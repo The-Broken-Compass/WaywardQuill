@@ -66,7 +66,7 @@ local function create()
     button:EnableMouse(true)
     if button.SetMouseClickEnabled then button:SetMouseClickEnabled(true) end
     if button.SetMouseMotionEnabled then button:SetMouseMotionEnabled(true) end
-    button:RegisterForClicks("LeftButtonUp","RightButtonUp")
+    button:RegisterForClicks("LeftButtonUp","RightButtonUp","MiddleButtonUp")
     button:RegisterForDrag("LeftButton")
     button:SetNormalTexture(ST.minimapTexture)
     button:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square","ADD")
@@ -74,6 +74,11 @@ local function create()
         if self.dragging then return end
         local t=public(GetTime)
         if self.ignoreClickUntil and number(t) and t<self.ignoreClickUntil then return end
+        if (which=='MiddleButton' or (which=='LeftButton' and type(IsAltKeyDown)=='function' and IsAltKeyDown())) and ST.openRPComposer and SlashCmdList and SlashCmdList.STORYTELLERSTOOLKIT then
+            SlashCmdList.STORYTELLERSTOOLKIT('compose');return
+        end
+        if which=='RightButton' and BrokenCompassConnected and type(IsShiftKeyDown)=='function' and IsShiftKeyDown() then BrokenCompassConnected.open('Home');return end
+        if which=='LeftButton' and ST.Tutorial and type(IsShiftKeyDown)=='function' and IsShiftKeyDown() then ST.Tutorial.open(false);return end
         if which=="RightButton" then
             -- Reuse the GM slash path and its existing draft/navigation guards.
             if SlashCmdList and SlashCmdList.STORYTELLERSTOOLKIT then SlashCmdList.STORYTELLERSTOOLKIT("gm") end
@@ -97,6 +102,9 @@ local function create()
         GameTooltip:SetText("The Wayward Quill")
         GameTooltip:AddLine("Left-click: Open / close Quill",1,1,1)
         GameTooltip:AddLine("Right-click: GM tools",1,1,1)
+        GameTooltip:AddLine("Middle-click / Alt-left-click: Roleplay composer",.85,.85,.75)
+        GameTooltip:AddLine("Shift-left-click: Guided help / tutorials",.85,.85,.75)
+        GameTooltip:AddLine("Shift-right-click: Connected Compass",.85,.85,.75)
         GameTooltip:AddLine("Drag: Move around the minimap",.85,.73,.52)
         GameTooltip:Show()
     end)

@@ -4,28 +4,15 @@ local _,ST=...
 local PREFIX="WQREADY1"
 local R={rows={},requests={},queue={},lastCheck=0,seen={},nonce=0}
 ST.ready=R
-local function nameKey(s)
-    if not ST.safe(s) or type(s)~="string" or #s>100 or s=="" or s:find("[%s|%z\1-\31]") then return nil end
-    local realm=ST.call(GetNormalizedRealmName)
-    if not s:find("-",1,true) and type(realm)=="string" and realm~="" then s=s.."-"..realm end
-    return s:lower()
-end
+local function nameKey(s) return ST.networkKey(s) end
 ST.readyNameKey=nameKey
 local function unitName(unit)
-    if ST.messagingRestricted() then return nil end
-    if ST.call(UnitIsPlayer,unit)~=true then return nil end
-    local n,r=ST.call(UnitFullName,unit)
-    if type(n)~="string" or n=="" then return nil end
-    if type(r)~="string" or r=="" then r=ST.call(GetNormalizedRealmName) end
-    local full=n..(type(r)=="string" and r~="" and "-"..r or "")
-    return nameKey(full) and full or nil
+    if ST.messagingRestricted() or ST.call(UnitIsPlayer,unit)~=true then return nil end
+    return ST.networkUnit(unit)
 end
 local function selfName()
     if ST.messagingRestricted() then return nil end
-    local n,r=ST.call(UnitFullName,"player")
-    if type(n)~="string" then return nil end
-    if type(r)~="string" or r=="" then r=ST.call(GetNormalizedRealmName) end
-    return nameKey(n..(type(r)=="string" and r~="" and "-"..r or ""))
+    return nameKey(ST.networkUnit("player"))
 end
 function ST.readyGroup()
     local list,seen={},{}; local me=selfName()
@@ -74,6 +61,7 @@ local function allowed()
 end
 local function send(packet,channel,target)
     if not allowed() or not ST.safe(packet) or type(packet)~="string" or #packet>240 or not ST.safe(channel) or not ST.safe(target) then return false end
+    if channel=="WHISPER" then target=ST.networkName(target); if not target then return false end end
     local fn=messagingAPI("SendAddonMessage",SendAddonMessage)
     if not fn then return false end
     local ok,res=pcall(fn,PREFIX,packet,channel,target)
@@ -188,7 +176,7 @@ function ST.readyReceive(prefix,msg,channel,sender)
     elseif cmd=="M" then
         local q=R.requests[k]
         if channel~="WHISPER" or rest~="" or not q or q.token~=t or q.prompted or now-q.created>90 or not permitted(sender) or ST.db.player.readyStatus==false or hasSheet() then return end
-        q.prompted=true
+        q.prompted=true;q.promptAt=now
         if ST.onReadyPrompt then ST.onReadyPrompt(sender,t) else ST.print(sender.." requested an optional sheet. /quill player") end
     elseif channel=="WHISPER" and t==R.token and now<=(R.expires or 0) and R.by and R.by[k] and permitted(sender) then
         local r=R.by[k]
@@ -214,6 +202,7 @@ function ST.readyReceive(prefix,msg,channel,sender)
     end
 end
 function ST.readyTick()
+    if #R.queue==0 and not next(R.requests) and (not R.token or R.expired) then return end
     local now=ST.now()
     for k,q in pairs(R.requests) do if now-q.created>90 then R.requests[k]=nil end end
     if #R.queue>0 then
@@ -247,4 +236,15 @@ if CreateFrame then
     end)
     local elapsed=0
     f:SetScript("OnUpdate",function(_,dt) elapsed=elapsed+dt; if elapsed>=0.25 then elapsed=0; if ST.db then ST.readyTick() end end end)
+end
+
+-- Pending optional sheet review is read-only until the existing prompt is accepted.
+function ST.connectedSheetPrompt()
+ for _,q in pairs(R.requests) do if q.prompted and not q.replied and ST.now()-(q.promptAt or q.created)<=30 and ST.now()-q.created<=90 and permitted(q.sender) and ST.db and ST.db.player.readyStatus~=false then return q end end
+end
+function ST.connectedReviewSheetPrompt()
+ local q=ST.connectedSheetPrompt();if not q then return false,'Request expired.' end
+ if StaticPopup_Visible and StaticPopup_Visible('WQ_OPTIONAL_SHEET') then return true end
+ if ST.onReadyPrompt then ST.onReadyPrompt(q.sender,q.token);return true end
+ return false,'Use the optional sheet tools.'
 end

@@ -1,0 +1,384 @@
+Right-edge bookmarks switch sections. Finish the in-game guide for a reminder: README.txt contains the full tutorials and examples.
+
+EDITIONS: Forever and Retail | 0.13.28
+Install in World of Warcraft\_forever_\Interface\AddOns\ (Forever)
+or World of Warcraft\_retail_\Interface\AddOns\ (Retail)
+Expected manifest: StorytellersToolkit\StorytellersToolkit_Mainline.toc (Retail) or StorytellersToolkit_Camelot.toc (Forever)
+
+THE WAYWARD QUILL | A BEGINNER'S ADVENTURE GUIDE
+Players: Q01-Q04. Storytellers: then Q05-Q12. No tabletop experience required.
+Read COLLECTION-START.txt for installation. REFERENCE.txt is the detailed manual.
+
+IN GAME: /quill tutorial opens guided help. Use Next, Back, Find next,
+Close / resume later, Skip guide or Replay. Each new addon version offers the
+guide once; Later dismisses this version only. Shift-click the minimap icon
+to reopen it, or use /quill tutorial replay to start from the beginning.
+Text cycles lesson size (100/125/150%); Move right/left moves the guide.
+Scroll to the end of each step; Close / resume later keeps your place.
+
+Q01. Join your first adventure
+WHY: Join a story without learning rules or filling in forms.
+DO: Type /quill. On the right, choose Player, then Quick play to write a short note about what your character did. Save it. Dice and sheets are optional. Drag the bottom-right corner to resize.
+CHECK: Find your saved note. Tutorials in the header opens help anytime. Click an exposed book or its title to bring it forward.
+
+Detailed reference (optional):
+WHY: A player-made adventure is a story you influence through your character's
+choices. A storyteller presents situations; you choose what to do. You don't
+need Quill, dice, a sheet, or TRP3 to participate in ordinary game chat.
+DO: /quill opens Player by default. Tutorials in the header reopens guided help.
+Text enlarges lesson text; Move right/left moves the guide. Quick play: enter "I offered a peaceful
+solution" in Personal notes or manual result; Save personal note. Saved notes
+and + New select/create notes. Roll locally is optional and does not replace
+your notes. Save roll as new note if useful. Prepare text/roll for chat stages
+only selected words; confirm channel, then Send passage. Cancel sends nothing. For supported editable text fields, Tab moves to the next visible enabled field in the same form and Shift-Tab moves back; Escape clears focus. The guide Editor button cycles editor text size; /quill text 125 or /quill text 150 also enlarges editor text, /quill text 100 restores it. Short fields may be capped to fit. These settings do not enlarge all labels; use window scaling for the rest.
+CHECK: Reopen the saved note. Use /quill player if you accidentally open GM
+ tools. In GM, primary tabs stay visible; More tools opens secondary pages.
+ Use -/+ to scale, _ to minimize and + to restore. Save/discard
+ drafts and close dialogs before navigating; /quill window reset resets size.
+
+Q02. Make a character sheet
+WHY: Remember your character's fictional skills and belongings.
+DO: Player > Optional sheets > + New. Enter a name and any details you want. Save. Leave unused fields blank.
+CHECK: Open the saved sheet again. It is separate from WoW stats and not automatically shared.
+
+Detailed reference (optional):
+WHY: A sheet remembers fictional skills, possessions and injuries; it is not
+your WoW character stats and imposes no rules. It can be as simple as a name.
+DO: Optional sheets > + New. Name your character, add a short concept (who
+they are), Attributes / abilities (what they can do), Inventory (what they
+carry), Conditions / clocks / resources (effects, counters or progress), and
+Personal notes (private reminders). Save optional sheet. Use saved sheet picker
+to switch. TRP3 users can Create from RP profile, review identity and Create sheet;
+Profile / identity edits the local snapshot, not the real TRP3 profile. Link
+active profile optionally; named profiles have stable links. Auto-follow is
+optional, never enables sharing and guards unsaved drafts. Unlink if desired.
+CHECK: Open a saved sheet and make one change. Nothing is required to join.
+Personal notes are private, not encrypted. See REFERENCE for sheet limits,
+profile link behavior and identity export fields.
+
+Q03. Keep clues and rewards
+WHY: Keep clues and rewards from your adventure.
+DO: Open Handout inbox or Adventure journal in Player. Read an offered handout or add a personal note. Save it; optionally add it to your sheet.
+CHECK: Private notes stay local. Review before adding to your sheet or sharing anything.
+
+Detailed reference (optional):
+WHY: A handout is a public story document (letter, clue, map description).
+Readiness lets the GM check who is ready, not inspect your private notes.
+Journal entries let you remember what your character learned or earned.
+DO: Handout inbox > Import handout; copy the entire WQH1 example from Examples/LanternRoad-PlayerHandout.wqh,
+paste, preview and Accept or Decline. Read or Delete the saved local copy.
+Readiness: status responses default on for scoped deliberate checks; turn off
+if desired. Sheet sharing defaults off. Choose and enable sharing, select a
+sheet, inspect exact preview and Enable ready sharing only if comfortable.
+Disable to revoke future responses. Edits, deletion or profile link changes
+require approval again. Unknown/no reply is not a refusal or proof of readiness.
+Then /quill journal > New personal entry. Choose adventure context, Reward,
+name Recovered compass fragment and enter a description. Save / preview entry.
+Choose adventure filters by bookmark; All adventures includes detached entries.
+A GM can give you a WQJ1 code; Import public update > paste > Preview import,
+then accept into a chosen/new personal bookmark or decline. No live sync.
+CHECK: Accepting never adds anything to your sheet automatically. Open the
+saved reward, Add to character sheet (optional). Create optional sheet if
+needed or skip. Select sheet and destination (reward -> Inventory; ability ->
+Attributes; condition -> Conditions; others -> Personal notes). Edit words,
+Review addition, Append to sheet or Cancel / keep journal only. Same version
+and destination cannot be appended twice. Revised entries do not overwrite
+older sheet text; removal does not undo it. Existing Ready sharing is revoked.
+
+Q04. Save your progress
+WHY: Remember where you left off and keep your work safe.
+DO: Player > My adventures: create a bookmark. Open adventure journal to see notes. Use the player backup tools to export your work.
+CHECK: A bookmark affects only your own progress. Keep a secure local copy of backups; imports do not start adventures.
+
+Detailed reference (optional):
+WHY: Bookmarks keep your own place in an adventure without relying on the GM;
+backups keep your work recoverable. A bookmark does not control the GM's run.
+DO: Player > My adventures, create/edit a local bookmark with campaign/group/
+chapter context as desired. Use Open adventure journal to review discoveries.
+Optional sheets > Sheet transfers: Export private sheet (WQS1, includes notes)
+or Export shareable sheet (WQS1, excludes private notes and local links but
+review all other fields). Backup all sheets creates WQB1 pages. Select all,
+copy each complete page into secure text files. Import/restore > paste > Preview
+import > Import copies; does not replace originals or grant Ready consent.
+CHECK: Import the supplied example instead of deleting your own sheet. A copied
+sheet does not restore journal entries, notes, handouts, bookmarks or sharing
+settings. Full local WTF backup with WoW closed preserves those too. Never
+share raw SavedVariables or private backups. See REFERENCE for transfer limits.
+
+Q05. Make your first quest
+WHY: Make a small adventure for friends.
+DO: Type /quill quests, then Guided tutorial > Load sample quest. Read its story and objectives, try Playtest, then review before sharing.
+CHECK: Use the sample or create your own. Players choose how to solve it; dice are optional.
+
+Detailed reference (optional):
+WHY: A quest gives players a reason to act, meaningful tasks and a resolution,
+without dictating how they must solve the problem. GM means storyteller here.
+DO: /quill quests > Guided tutorial > Load sample quest. Or + New, title The
+Lost Keepsake, setting crossroads, hook "A traveler asks for help finding a
+lost keepsake." Save & objectives. + Objective: Ask the traveler, with public
+task text; Save objective. Add Investigate the roadside, then Choose a response.
+Freeform needs no dice. External/manual accepts other systems; Local dice uses
+notation such as d20 (one 20-sided die), 2d6+3 (two six-sided dice plus three),
+DC (difficulty threshold). Dice suggest, not dictate, the outcome. Keep hidden
+answers in GM notes. Complete -> Next; Alternate can end differently or point
+to a later task. Optional objectives can be skipped; links go forward. Adjust
+links before reordering/deleting. Save each objective. Save & details: write
+success and optional alternate ending, NPC (fictional non-player character),
+public dialogue, handout, prerequisites, credit and private notes if helpful.
+CHECK: Read readiness checklist: title, hook, objective with public task and
+reachable success ending required. Fix missing links. Review & playtest > Start
+/ restart > Begin quest > Complete or Alternate each task. Try both outcomes.
+Prepare public passage only if desired; review channel and click send separately.
+Local playtest is session-only. Export quest WQQ1 shares GM design, including
+spoilers; import makes a new copy. Build into campaign > New adventure creates
+persistent materialized content or add to existing chapter; original stays reusable.
+
+Q06. Build a longer adventure
+WHY: Organize several quests into a longer adventure.
+DO: Type /quill builder. Guided tutorial > Load sample design. Validate, start a named playthrough, then launch its first quest.
+CHECK: A playthrough saves one group's progress. Starting another keeps the first group's story safe.
+
+Detailed reference (optional):
+WHY: A campaign is a longer story; chapters organize it, quests give it tasks,
+prerequisites control access, and a playthrough is one group's saved progress.
+DO: /quill builder > Guided tutorial > Load sample design (The Compass Beneath
+ the Tide). Validate. Start playthrough, name Group A. Start The Missing Compass
+ from the available quest list, use Run and Campaign progress to record Success.
+ Rescue at Low Tide should unlock; start Group B from same design and record
+ Alternate instead; The Unsent Letter unlocks. Resume either group independently.
+Make your own: New design, premise, setting, themes/group size. Add chapters;
+attach saved quest snapshots (copies, not live links). Edit quest copy and
+Replace snapshot deliberately adopts changes. Main quest, Side quest or Finale;
+choose up to two earlier prerequisites and Any ending/Success/Alternate. All
+requires both, Any either. No prerequisite starts available; order alone does
+not lock. A finale closes that run. Side quests are optional. Validate before
+launch; resolve unreachable finales and incomplete quests. Start available
+quests as needed; use Campaign progress to resume/record outcomes.
+CHECK: Group A/B stay independent; only GM explicitly resolves outcomes. WQC1
+export includes design snapshots and spoilers, not group ledger; imports are
+fresh designs. STK4 does not preserve blueprint progression ledger; use full
+private WTF backup for full local restoration. See REFERENCE capacity limits.
+
+Q07. Tell a story one scene at a time
+WHY: Tell a story one situation at a time.
+DO: Type /quill gm. Prepare > Campaigns > Load tutorial. Explore Scenes and Cast. In Storyteller > Run, choose a scene and use its public narration.
+CHECK: Keep secret notes separate from public text. Adventures, Chapters and Resume help you return to a saved story.
+
+Detailed reference (optional):
+WHY: A scene is a situation, not a rigid objective. Use the older editor for
+open-ended stories, or use the Run dashboard for materialized quest content.
+DO: /quill gm > Prepare > Campaigns > Load tutorial (The Lantern Road), creates
+an independent campaign. Or + New and save premise/GM notes. Prepare > Scenes:
+select the Missing Courier. Read narration (public) versus notes (private).
+Create a scene, label Choice A/B, choose destination and Save; Set active or
+Follow A/B only when ready. Prepare > Cast: save NPC dialogue and private acting
+notes; Prepare > More tools > Cues: choose NPC/topic, add public dialogue and optional flag
+condition (a flag is named text tracking a choice, e.g. trust=yes). Prepare > More tools > Scene setup: attach NPCs, checks, encounters, objectives, clues, handouts; set
+goal/reward or condition. Save. Unlinked categories fall back to wider scope.
+CHECK: Storyteller > Run: choose chapter/module, select scene. Review narration
+and private notes; Prepare narration, choose channel, Confirm then Send passage.
+Assets picker opens cast/checks/encounters/progress/handouts. No automatic chat
+or branching. Players can surprise you; choose a different scene manually.
+Use Adventures/Chapters/Resume to organize and return to saved checkpoints.
+See REFERENCE: THE LANTERN ROAD and AUTHORING CHAPTERS for the complete example.
+
+Q08. Keep track of events and rules
+WHY: Remember what happened and use rules only if useful.
+DO: Chronicles > Progress: add a task or clue. Prepare > Encounters to organize a fictional fight; Library > More tools > Rulesets for optional rules.
+CHECK: Keep hidden clues hidden. These tools do not control real WoW combat.
+
+Detailed reference (optional):
+WHY: Objectives record tasks, clues record discoveries, flags record choices.
+Rulesets describe your method; encounters track fictional participants, not
+real WoW combat. None is mandatory.
+DO: Chronicles > Progress: create objective (Pending/Active/Complete/Failed),
+clue (Hidden/Discovered) and flag (named value). In Run, mark a clue discovered
+and change Mara trusts the group to yes; this can unlock a cue/branch. Library > More tools > Rulesets creates a named reference; Library > More tools > Check setup creates checks.
+Try Freeform, External/manual or Local dice; At least/At most compares a roll
+against a DC, Manual lets you decide. Public scripts can cover critical/partial/
+success/failure; separate private notes. In Run > Checks resolve and Record
+privately or Prepare outcome. /quill dice has optional local rolls and history;
+use native /roll if server-verifiable result is needed. Local rolls aren't that.
+Prepare > Encounters: + New fictional participant, initiative (turn order), HP
+(fictional health), status and type; Save. Run > Encounters can load saved idle
+roster, then Start/Next/End; -1/+1 HP edits bookkeeping. Zero HP does not kill
+or skip anyone automatically. Add target or Cast only by choice. No actual combat.
+CHECK: Try the same scene without dice or turn tracking. Changing state logs
+privately; no automatic outcome, combat, rewards or messages. See REFERENCE
+for dice limits, check resolution, and encounter/roster rules.
+
+Q09. Give players clues
+WHY: Give players clues without revealing the answer.
+DO: Library > More tools > Handouts. Make a public title and message, keep private GM notes separate, then Save and Copy for player.
+CHECK: Review the exported handout before sharing. Private notes are not part of it.
+
+Detailed reference (optional):
+WHY: Players need clues and recaps, not the solution or private notes.
+DO: Library > More tools > Handouts > + New, public title/type/body and separate private
+GM context, Save. Copy for player generates WQH1; use a suitable private
+external channel to deliver complete code; players import as Q03. Or Prepare
+text for game chat after review. Chronicles > Recap: + New, choose Private or
+Public deliberately, Save. Copy this session/Copy all public exclude Private.
+Chronicles > Timeline is private decision/state history, not chat transcript.
+New session retains earlier notes. /quill publish (or Run > Journal update):
+review campaign/group/chapter; choose entry type/status, public title and text,
+Save / preview entry, copy WQJ1. Player chooses import and optional sheet entry.
+CHECK: Do not include hidden clues/future twists in public fields. Identical
+journal codes cannot import twice; updates are new records, not remote edits.
+Non-Quill players can receive the same information in ordinary chat.
+
+Q10. Check if your group is ready
+WHY: Check whether your friends are ready to play.
+DO: Type /quill ready. Invite a willing target or group. Forever uses full game names, including surnames. Players choose how to respond and whether to share selected sheet details.
+CHECK: A ready response is not permission to inspect a sheet. Do not send repeated requests.
+
+Detailed reference (optional):
+WHY: The GM can see who has responded without asking everyone to install an
+addon or publish character details. Response and sheet consent are separate.
+DO: /quill ready, group with eligible participants, click Check party / raid; or mutually
+target a willing player and click Check target.
+Player opens Readiness; status responses can be disabled; sheet summary only
+if already explicitly approved. GM reviews returned status/unknown; Request optional sheet prompts the selected
+No sheet player, who may Open Player or Decline. Recheck after 10 seconds if
+needed. GM can review any
+approved summary. Storyteller > More tools > Character cards > Refresh cards reads cached
+TRP3 identity, target/group/encounter/ready data as available. View TRP3 profile
+or View shared sheet only when available. Campaign Private notes adds local
+character-specific notes, never sends them. Cached identity can be stale.
+CHECK: Test no sheet, private sheet, approved sheet and revoked consent. Personal
+notes and full profile About are not sent in Ready Check; no response is unknown.
+Use ordinary chat for players without addon or when client messaging is blocked.
+See REFERENCE: DM READY CHECK and OPTIONAL TRP3 INTEGRATION.
+
+Q11. Reuse and back up your work
+WHY: Reuse your work for another adventure.
+DO: Library > Packages: choose Modules or Saved encounters. Create a package, attach saved content, Save and Export. Keep private backups separately.
+CHECK: Import creates copies. Review what is public before sharing any package.
+
+Detailed reference (optional):
+WHY: Modules are reusable sets of scenes/assets; encounter packages reuse
+fictional rosters and linked material. A private backup retains live history.
+DO: Library > Packages > Modules or Saved encounters > + New; name, attach
+saved assets (More attachments for advanced assets), Save, Export. STK3 copies
+reusable material, not current group history; imports preview then append
+independent records with remapped links, never activate. Prepare > Campaigns
+> Private backup generates STK4 including private notes and progress; copy
+whole code to a secure file. Restore as copy; legacy STK1/2/3 also supported.
+WQQ1 = single quest, WQC1 = quest-first campaign design, STK3 = module/encounter,
+STK4 = private materialized campaign, WQH1 = public handout, WQJ1 = public journal
+update, WQS1/WQB1 = sheet/backup. Keep types separate and review previews.
+CHECK: Import the bundled examples; original not overwritten. Do not give
+GM packages to players. Full local WTF backup preserves separate design ledger
+and player data. Packages are data, not code; no live synchronization.
+
+Q12. Make story items and characters
+WHY: Add optional objects, characters and illustrations.
+DO: In Quest Designer or Campaign Builder, open Optional RP assets. Draft an item or NPC for TRP3 Extended if installed. Campfire and Horizon offer optional story links.
+CHECK: Review imports in Extended. These are roleplay assets, not real inventory or spawned creatures.
+
+Detailed reference (optional):
+WHY: A physical-looking letter, item, character illustration or rumor can make
+an adventure memorable; none changes game inventory or is required to play.
+DO: Campaign Builder/Review & playtest > Optional RP assets (or Library > More tools > Tools
+> Extended quest workshop). New roleplay item: name, public description, icon
+optional. New readable document/Quest handout as item turns public words into
+pages. New NPC customization: use giver/saved cast, enter public tooltip/name/
+role/icon; use target ID for an existing creature or supply numeric NPC ID.
+This is not spawning a creature. Preview asset. Copy build plan works without
+Extended. Native import only if supported TRP3 Extended/tools (2.3.6/2.3.7)
+installed and Quill TRP3 integration enabled. Copy native import, paste complete
+! string into Extended Quick object import, review security and confirm there.
+Same native string may replace its native root; fresh export gives new root.
+Campaign/module quest drafts need manual branches, bindings, rewards/dialogue;
+linear drafts require no branches and manual Interact after each RP step.
+Never disable Extended security. Review all included public material, even
+unrevealed steps; no hidden GM notes copied. Nothing activates automatically.
+With CFT: /quill quests > From CFT, review permitted Public/Retelling/Anonymous
+source and credit, Create quest draft, rewrite spoilers. After an ending, Write
+public recap (or Chronicles > Recap > Quest recap), save public recap then Open
+CFT draft. Private until reviewed/saved. With Horizon: select saved record >
+Horizon illustrations or /quill horizon; chapter manager has Chapter illustrations.
+Save stage composition explicitly. Returning does not advance the story.
+CHECK: Quill works with all companions absent; only eligible saved sources
+appear, no private notes copied. Native imports/rendering still require live QA.
+
+Q13. Share details on your Roleplay Card
+WHY: Share only the character details you choose.
+DO: Save a sheet in Quill. Open /qh card > Optional details, choose a sheet and the fields to include. Review and publish only if desired.
+CHECK: Private notes stay excluded. Changes can require a new review. Sheets and Horizon are optional.
+
+Detailed reference (optional):
+WHY: Let another player see chosen character details without exposing private
+notes, GM information or a whole character sheet. Sheets remain optional.
+DO: Save the intended character sheet in Quill. In Horizon /qh card > Optional details choose
+Next sheet / none, toggle only desired title, concept, abilities, inventory
+and conditions, then Review exact card and Publish. Inspect with a second
+Horizon player using /qh inspect. Ready Check approval does not publish a card.
+CHECK: Notes and journal contents never enter the card. Choosing a new sheet
+clears field approvals; a saved sheet revision invalidates publication.
+Review again after editing. Unpublish in Horizon; previous copies may persist.
+Quill works independently. See ROLEPLAY-CARD.txt for full instructions.
+
+Q14. Set the mood for a scene
+WHY: Suggest a scene's mood without taking over a player's screen.
+DO: In Quill Prepare > More tools > Scene setup, choose Scene atmosphere for a saved scene. In Run, use Invite group. Players opt in through Horizon.
+CHECK: Nobody's view changes without approval. End last invitation when done; players can restore anytime.
+
+Detailed reference (optional):
+WHY: A storyteller may suggest a visual mood as the group visits a tavern,
+crypt or battlefield. Atmosphere is optional cosmetic presentation, not a
+rule, a quest objective or a way to control another person's character.
+DO: Install matching Quiet Horizon alongside Quill. Create or load a campaign,
+then create and save a scene (see Q07). In Prepare > More tools > Scene setup choose the
+saved scene and click Scene atmosphere. Save/discard any unsaved edits first.
+Click Choose atmosphere, select one of seven recipes, and read its summary.
+The choice is saved locally on the scene. Clear saved atmosphere removes it.
+Activate the scene in Storyteller > Run. Click Scene atmosphere > Invite group.
+The storyteller needs enabled Horizon immersion and an ordinary party/raid.
+Recipients need matching Horizon, /qh on and /qh scene > enable invitations.
+They may decline, preview for 15 seconds, apply effects only, or separately
+allow a supported shoulder camera offset. No changes happen on receipt alone.
+CHECK: Ask a second player to describe their view before and after approval.
+No automatic invitations occur on scene activation, branching or chapter changes.
+No GM notes, scene name, character sheet, or campaign content are transmitted;
+only the recipe ID and a short session token. Quill does not get approval receipts.
+Click End last invitation before sending another or changing scenes; wait five
+seconds between invitations. Players can use /qh scene restore at any time.
+Pending invitations expire after 30 seconds and accepted ones after five minutes.
+Local associations survive ordinary saved-variable reloads but are not included
+in exported campaign/module packages or Quill backup strings; use your full WTF
+backup for those settings. Quill works with Horizon absent; the scene tool simply
+reports that no atmosphere library is available. See QA-SceneDirector.txt.
+
+PROFILE COMPANIONS 0.13.20: Create local sheet drafts from MyRolePlay/MSP or TRP3, and see cached public RP identities in character cards and encounter rosters. No profile writes or automatic sharing.
+Cache only: mouse over or open profiles in your chosen RP addon. No second profile broadcaster, no automatic requests.
+
+Q15. Use a character exchange sheet
+WHY: Reuse a shareable optional sheet in a character bundle.
+DO: In Quiet Horizon use /qh exchange. Link a saved Quill sheet to your card first, then choose Include linked Quill sheet. Preview and import a bundle with Quill enabled.
+CHECK: A new local sheet is created. Private notes and external profile identity are excluded; readiness sharing stays off for the imported sheet.
+
+Q16. Find your way with Connected Compass
+WHY: Open installed companion addons and find saved records in one place.
+DO: Type /bc. Home opens an installed addon; Search finds saved titles; Notices opens existing review screens. Relations uses Quiet Horizon: target a player, choose a category, write and save a private note.
+CHECK: Missing companions are optional. Notices never accept or send anything. Relationship records stay local and are not included in exports.
+
+Q17. Reuse a cast and build a living encounter
+WHY: Prepare a reusable character and a scene with two possible outcomes.
+DO: Type /quill workshop. Save an NPC in NPC compendium, then Copy into adventure. Build living encounter: choose an adventure, enter the opening, goal, choices and outcomes. Create, then open Run.
+CHECK: Copies stay independent. Activate the opening scene in Run. Resolve active encounter lets you mark its linked goal Complete or Failed and follow a choice. No dice required.
+
+Q18. Send and receive a handout
+WHY: Give a willing player a clue, letter or reward without exposing GM notes.
+DO: /quill workshop > Send a handout. Choose a saved handout, read the preview, enter the native game name or use target, then Send preview. The recipient opens /quill offers to review.
+CHECK: Accept saves a local copy; Decline discards it. Offers expire after five minutes; use Toggle receiving to opt out. Use WQH1 clipboard exchange for long handouts.
+
+Q19. Use the Creator Library
+WHY: Reuse authored modules, encounters and rulesets across campaigns.
+DO: Type /bccreator. List records, enter a campaign number for Export adventure, or campaign,record numbers for modules, encounters and rulesets. Paste a code, Preview import, choose a destination campaign number if needed, then Confirm import.
+CHECK: Rulesets use BCRS1; adventures, modules and encounters use existing STK formats. Adventure designs omit live progress. Author packages may contain GM secrets; share only with trusted GMs. No automatic publication.
+
+Q20. Write and send longer roleplay posts
+WHY: Write several paragraphs without replacing normal chat. Drag to select text. Switch Mouse: Native to assisted selection if needed.
+DO: Middle-click the Quill minimap icon or type /rpcompose. Drag the corner to resize. Enter adds a line. Choose a channel (and recipient for Whisper), click Review draft, then Send next for each passage. If refused, read the status and retry.
+CHECK: Nothing sends automatically. Click _ to minimize, + to reopen, x to close. Drafts survive reloads. Edit remaining keeps unsent passages. Clear draft asks for confirmation. Actual edits require a new review. Optional keybinding in WoW settings.

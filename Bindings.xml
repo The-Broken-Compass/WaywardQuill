@@ -1,0 +1,5 @@
+<Bindings xmlns="http://www.blizzard.com/wow/ui/">
+    <Binding name="WAYWARDQUILL_RPCOMPOSE" header="WAYWARDQUILL" category="ADDONS">
+        WaywardQuill_OpenRPComposer()
+    </Binding>
+</Bindings>

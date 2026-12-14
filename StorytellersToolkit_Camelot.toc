@@ -2,13 +2,14 @@
 ## Title: The Wayward Quill
 ## Notes: A Storyteller's Toolkit. Not every road is charted. Not every story is written.
 ## Version: @project-version@
-## OptionalDeps: totalRP3, totalRP3_Extended, totalRP3_Extended_Tools, CampfireTales
+## OptionalDeps: MyRolePlay, LibMSP, totalRP3, totalRP3_Extended, totalRP3_Extended_Tools, CampfireTales
 ## SavedVariables: StorytellersToolkitDB
 ## IconTexture: Interface\AddOns\StorytellersToolkit\Media\QuillIcon.tga
 ## X-Edition: Forever
 ## X-Curse-Project-ID: 1856653
 
 Core.lua
+ProfileReader.lua
 Dice.lua
 Roleplay.lua
 Backup.lua
@@ -24,6 +25,7 @@ Interop.lua
 Quest.lua
 QuestBridge.lua
 HorizonBridge.lua
+CardBridge.lua
 Blueprint.lua
 AdventureJournal.lua
 Generators.lua
@@ -31,10 +33,21 @@ Demo.lua
 Editor.lua
 Extended.lua
 ExtendedUI.lua
+SceneAtmosphere.lua
 Director.lua
 CampaignUI.lua
 QuestUI.lua
 BlueprintUI.lua
 JournalUI.lua
+WorkspaceTools.lua
+Workshop.lua
+WorkshopUI.lua
+ChatComposer.lua
 UI.lua
+Bindings.xml
 Minimap.lua
+TutorialData.lua
+Tutorial.lua
+ConnectedCompass.lua
+PhaseUI.lua
+Creators.lua

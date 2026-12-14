@@ -27,3 +27,14 @@ function B.openHorizonSource(kind,id,parent)
     end
     return false,"This source no longer exists."
 end
+
+-- Local-only metadata for explicitly rostered actors; no private recap text.
+function B.characterReferences(name)
+ local P=ST.ProfileReader;local key=P and P.key(name);local out={}
+ if not key or not ST.db or ST.messagingRestricted() then return out end
+ for _,c in ipairs(ST.db.campaigns or {}) do
+  for _,r in ipairs(c.actors or {}) do if r.kind=='Player' and P.key(r.gameName)==key then out[#out+1]=ST.clean(c.title,140);break end end
+  if #out>=12 then break end
+ end
+ return out
+end

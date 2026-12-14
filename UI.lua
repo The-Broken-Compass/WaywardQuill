@@ -1,10 +1,11 @@
 local _,ST=...
 local gold={.86,.72,.46}
-local muted={.66,.76,.78}
+local muted={.80,.86,.88}
 local f=CreateFrame("Frame","StorytellersToolkitFrame",UIParent,"BackdropTemplate")
-f:SetSize(760,680) f:SetPoint("CENTER") f:SetFrameStrata("DIALOG")
+f:SetSize(924,704) f:SetPoint("CENTER") f:SetFrameStrata("DIALOG")
 f:SetBackdrop({bgFile="Interface\\Buttons\\WHITE8X8",edgeFile="Interface\\Tooltips\\UI-Tooltip-Border",edgeSize=16,insets={left=3,right=3,top=3,bottom=3}})
 f:SetBackdropColor(.043,.064,.073,.99) f:SetBackdropBorderColor(.60,.48,.28,1)
+ST.bookWindow(f,"BookSpread")
 f:EnableMouse(true) f:SetMovable(true)
 -- Drag only from the title strip, never from the navigation controls.
 f:SetClampedToScreen(true) f:Hide()
@@ -15,7 +16,7 @@ local function label(parent,text,x,y,size,color)
     return s
 end
 local function button(parent,text,x,y,w,fn)
-    local b=CreateFrame("Button",nil,parent,"UIPanelButtonTemplate")
+    local b=(ST.newButton and ST.newButton(parent) or CreateFrame("Button",nil,parent,"UIPanelButtonTemplate"))
     b:SetSize(w,24) b:SetPoint("TOPLEFT",x,y) b:SetText(text)
     b:EnableMouse(true)
     if b.SetMouseClickEnabled then b:SetMouseClickEnabled(true) end
@@ -34,6 +35,7 @@ local function box(parent,x,y,w,h,max,multi)
     if e.SetHighlightColor then e:SetHighlightColor(.24,.48,.76,.72) end
     e:SetScript("OnEscapePressed",function(self) self:ClearFocus() end)
     if not multi then e:SetScript("OnEnterPressed",function(self) self:ClearFocus() end) end
+    if ST.attachEditorAccess then ST.attachEditorAccess(e,parent,multi) end
     return e
 end
 local function panel(parent,x,y,w,h)
@@ -225,7 +227,7 @@ local function scrollBox(parent,x,y,w,h,max,readOnly,clickNavigation)
         if surface and not readOnly then surface:Show() end
         updateHitRect()
     end)
-    e:SetScript("OnTextChanged",function(self)
+    local function refreshEditorMetrics(self)
         cancelDrag()
         selectionAnchor=nil selectionEnd=nil lastClick=nil
         layout=nil
@@ -245,7 +247,18 @@ local function scrollBox(parent,x,y,w,h,max,readOnly,clickNavigation)
         end
         self:SetHeight(math.max(h-14,estimated))
         updateHitRect()
-    end)
+    end
+    -- Composer-only viewport resizing; preserve the native selection and caret engine.
+    function e:SetEditorViewportSize(width,height)
+        if width==w and height==h then return end
+        w,h=width,height
+        p:SetSize(w,h)
+        self:SetSize(w-35,math.max(h-14,self:GetHeight()))
+        heightMeasure:SetWidth(w-35-2*padX)
+        refreshEditorMetrics(self)
+        s:SetVerticalScroll(math.max(0,math.min(s:GetVerticalScroll() or 0,s:GetVerticalScrollRange())))
+    end
+    e:SetScript("OnTextChanged",refreshEditorMetrics)
     e:SetScript("OnCursorChanged",function(self,xPos,yPos,_,cursorHeight)
         if not ST.safe(xPos) or not ST.safe(yPos) or not ST.safe(cursorHeight)
             or type(xPos)~="number" or type(yPos)~="number" or type(cursorHeight)~="number" then return end
@@ -424,6 +437,7 @@ local function scrollBox(parent,x,y,w,h,max,readOnly,clickNavigation)
     s:HookScript("OnSizeChanged",updateHitRect)
     e:SetEditorReadOnly(readOnly)
     updateHitRect()
+    if ST.attachEditorAccess then ST.attachEditorAccess(e,parent,true,refreshEditorMetrics) end
     return e,s
 end
 local function cycle(parent,options,x,y,w,fn)
@@ -439,17 +453,18 @@ local function cycle(parent,options,x,y,w,fn)
 end
 
 -- Workspace shell. Forms use explicit Save and never silently lose a draft.
-local title=label(f,"THE WAYWARD QUILL",22,-15,"GameFontNormalLarge")
+local title=label(f,"THE WAYWARD QUILL",26,-22,"GameFontNormalLarge")
 local titleDrag=CreateFrame("Frame",nil,f)
-titleDrag:SetPoint("TOPLEFT",15,-5); titleDrag:SetSize(325,48)
+titleDrag:SetPoint("TOPLEFT",22,-12); titleDrag:SetSize(325,48)
 titleDrag:SetFrameLevel(f:GetFrameLevel()+2); titleDrag:EnableMouse(true)
 titleDrag:RegisterForDrag("LeftButton")
 titleDrag:SetScript("OnDragStart",function() f:StartMoving() end)
 titleDrag:SetScript("OnDragStop",function() f:StopMovingOrSizing() end)
-label(f,"A STORYTELLER'S TOOLKIT   /   "..ST.edition:upper().."   /   v"..ST.version,22,-39,"GameFontHighlightSmall",muted)
+label(f,ST.edition:upper().."  /  v"..ST.version,26,-46,"GameFontHighlightSmall",muted)
 local context=label(f,"No campaign selected",350,-39,"GameFontHighlightSmall",muted)
-context:SetWidth(325)
-local close=button(f,"X",710,-14,30,function() f:Hide() end)
+context:SetWidth(270);context:SetWordWrap(false)
+local close=CreateFrame("Button",nil,f,"UIPanelCloseButton");close:SetSize(28,28);close:SetPoint("TOPLEFT",710,-14);close:SetScript("OnClick",function() f:Hide() end)
+local guideButton=button(f,"Tutorials",625,-37,117,function() if ST.Tutorial then ST.Tutorial.open(false) end end); guideButton:SetHeight(19)
 local message=label(f,"Ready.",22,-678,"GameFontHighlightSmall",muted)
 message:SetWidth(540)
 local draftLabel=label(f,"",649,-680,"GameFontHighlightSmall",gold)
@@ -480,7 +495,7 @@ local view="Player"
 local gmLast,playerLast
 local compact
 local horizonButton
-local playerNav=CreateFrame("Frame",nil,f); playerNav:SetPoint("TOPLEFT",18,-58); playerNav:SetSize(724,25)
+local playerNav=CreateFrame("Frame",nil,f); playerNav:SetPoint("TOPLEFT",757,-134); playerNav:SetSize(126,158)
 playerNav:SetFrameLevel(f:GetFrameLevel()+10); playerNav:EnableMouse(false)
 if playerNav.SetMouseClickEnabled then playerNav:SetMouseClickEnabled(false) end
 local cid,selected
@@ -536,9 +551,11 @@ local function clearFocus(p)
 end
 local function shell(name)
     local p=CreateFrame("Frame",nil,f)
-    p:SetPoint("TOPLEFT",18,-119); p:SetSize(944,538); p:Hide()
+    p:SetPoint("TOPLEFT",24,-119); p:SetSize(944,538); p:Hide()
     local left=panel(p,0,0,244,538)
     local right=panel(p,255,0,689,538)
+    -- Dyed vellum shows through page shells; inputs/scroll boxes stay opaque.
+    left:SetBackdropColor(.075,.105,.12,.62);right:SetBackdropColor(.075,.105,.12,.62)
     p.left,p.right,p.rows,p.fields=left,right,{},{}
     p.heading=label(left,"",13,-13,"GameFontNormal")
     p.count=label(left,"",13,-493,"GameFontHighlightSmall",muted)
@@ -582,20 +599,23 @@ end
 for _,name in ipairs(views) do shell(name) end
 for i,g in ipairs(groups) do
     local group=g
-    groupTabs[g.name]=action(f,g.name,20+(i-1)*235,-58,226,function() ST.navigate(group.name=="Storyteller" and not camp() and "Dice" or group.name=="Library" and not camp() and "Quests" or group.pages[1]) end)
+    groupTabs[g.name]=action(f,g.name,977,-134-(i-1)*32,126,function() ST.navigate(group.name=="Storyteller" and not camp() and "Dice" or group.name=="Library" and not camp() and "Quests" or group.pages[1]) end)
+    ST.bookmark(groupTabs[g.name])
     groupTabs[g.name]:SetFrameLevel(f:GetFrameLevel()+12)
     for j,name in ipairs(g.pages) do
         local key=name; groupFor[key]=g.name
-        tabs[key]=action(f,key=="Library" and "Packages" or key=="Quests" and "Quest Designer" or key,20+(j-1)*156,-87,148,function() ST.navigate(key) end)
+        tabs[key]=action(f,key=="Library" and "Packages" or key=="Quests" and "Quest Designer" or key,977,-292-(j-1)*32,126,function() ST.navigate(key) end)
+        ST.bookmark(tabs[key])
         tabs[key]:SetFrameLevel(f:GetFrameLevel()+12)
     end
 end
 -- Two clearly separated roles. The compact Player page never displays GM records.
 groupFor.Player="Player"
-local playerToggle=action(f,"Player",480,-13,104,function() ST.lastNavClick="Player"; if view~="Player" then ST.navigate("Player") end end)
-local gmToggle=action(f,"GM tools",590,-13,104,function() ST.lastNavClick="GM tools"; ST.openGM() end)
-playerToggle:SetFrameLevel(f:GetFrameLevel()+12); gmToggle:SetFrameLevel(f:GetFrameLevel()+12); close:SetFrameLevel(f:GetFrameLevel()+12)
+local playerToggle=action(f,"Player",757,-62,126,function() ST.lastNavClick="Player"; if view~="Player" then ST.navigate("Player") end end)
+local gmToggle=action(f,"GM tools",757,-94,126,function() ST.lastNavClick="GM tools"; ST.openGM() end)
+ST.bookmark(playerToggle);ST.bookmark(gmToggle);playerToggle:SetFrameLevel(f:GetFrameLevel()+12); gmToggle:SetFrameLevel(f:GetFrameLevel()+12); close:SetFrameLevel(f:GetFrameLevel()+12)
 local function fitWindow()
+    if ST.workspaceFit then ST.workspaceFit();return end
     if f.SetScale and UIParent and UIParent.GetWidth and UIParent.GetHeight then
         local w,h=UIParent:GetWidth(),UIParent:GetHeight()
         if w and h and w>0 and h>0 then f:SetScale(math.max(.25,math.min(1,(w-20)/f:GetWidth(),(h-20)/f:GetHeight()))) end
@@ -605,14 +625,19 @@ local function layoutRole()
     local isPlayer=view=="Player"
     if compact~=isPlayer then
         compact=isPlayer
-        f:SetSize(isPlayer and 760 or 980,isPlayer and 680 or 720)
+        f:SetSize(isPlayer and 924 or 1144,isPlayer and 704 or 744)
+        ST.bookGutter(f,isPlayer and 740 or 273.5,isPlayer and 65 or 111,84,10)
+        ST.bookLeaf(f,isPlayer and 748 or 969,48,84,148)
+        ST.bookColophon(f,isPlayer and 764 or 983,isPlayer and -320 or -532,112)
         local function place(w,x,y) w:ClearAllPoints(); w:SetPoint("TOPLEFT",x,y) end
-        place(playerToggle,isPlayer and 480 or 695,-13)
-        place(gmToggle,isPlayer and 590 or 805,-13)
-        place(close,isPlayer and 710 or 928,-14)
-        place(message,22,isPlayer and -643 or -678)
+        place(playerToggle,isPlayer and 757 or 977,-62)
+        place(gmToggle,isPlayer and 757 or 977,-94)
+        place(close,isPlayer and 876 or 1096,-20)
+        place(message,30,isPlayer and -640 or -674)
         message:SetWidth(isPlayer and 535 or 621)
-        place(draftLabel,isPlayer and 480 or 695,-39)
+        place(draftLabel,30,isPlayer and -658 or -693)
+        if ST.workspacePlace then ST.workspacePlace(isPlayer and 355 or 625,isPlayer and -19 or -38) end
+        place(guideButton,isPlayer and 625 or 805,-37)
         place(discard,isPlayer and 587 or 805,isPlayer and -637 or -671)
         fitWindow()
     end
@@ -652,7 +677,7 @@ local function modal(w,h,head)
     m:SetBackdropColor(.055,.085,.095,1); m:SetBackdropBorderColor(.80,.62,.32,1)
     m:EnableMouse(true); m:Hide()
     label(m,head,16,-14,"GameFontNormalLarge")
-    action(m,"X",w-43,-8,30,function() m:Hide() end)
+    local x=CreateFrame("Button",nil,m,"UIPanelCloseButton");x:SetPoint("TOPRIGHT",m,"TOPRIGHT",-4,-4);x:SetScript("OnClick",function() m:Hide() end)
     return m
 end
 local function showModal(m)
@@ -838,6 +863,14 @@ local function choose(list,exclude,fn,clear)
     drawPicker()
 end
 
+local secondary={ ["Scene setup"]=true,Cues=true,Rulesets=true,["Check setup"]=true,Handouts=true,Tools=true,["Character cards"]=true }
+local moreGM=action(f,"More tools >",977,-292,126,function()
+    if not allow() then return end
+    local list={}
+    for _,g in ipairs(groups) do if g.name==groupFor[view] then for _,name in ipairs(g.pages) do if secondary[name] then list[#list+1]={id=name,title=name} end end end end
+    choose(list,nil,function(row) if row then ST.navigate(row.id) end end)
+end)
+ST.bookmark(moreGM);moreGM:SetFrameLevel(f:GetFrameLevel()+12);moreGM:Hide()
 local cp=pages.Campaigns
 form(cp,{
     {"title","Campaign name",15,-50,658,nil,100},
@@ -869,7 +902,7 @@ action(cp.right,"Restore copy",427,-468,120,function()
     showText("","Paste an entire STK4, STK3, STK2 or legacy STK1 campaign backup. Restore creates a separate campaign without overwriting records.",true)
 end)
 local trp=cycle(cp.right,{"TRP3 on","TRP3 off"},555,-468,118,function(v) ST.db.settings.trp3=v=="TRP3 on"; inform("TRP3 name integration "..(ST.db.settings.trp3 and "enabled." or "disabled.")) end)
-label(cp.right,"GM workspace. Addon optional for players.",15,-505,"GameFontHighlightSmall",muted)
+if ST.buildWorkshopUI then action(cp.right,"Workshop",15,-499,180,function() return SlashCmdList.STORYTELLERSTOOLKIT("workshop") end) else label(cp.right,"GM workspace. Addon optional for players.",15,-505,"GameFontHighlightSmall",muted) end
 action(cp.right,"Campaign Builder",309,-499,176,function() if allow() then ST.blueprintUI.open() end end)
 local runCampaign=action(cp.right,"Open Run dashboard",493,-499,180,function() ST.navigate("Run") end)
 local campaignHelp=label(cp.right,"",15,-14,"GameFontHighlightSmall",muted); campaignHelp:SetWidth(293)
@@ -1430,12 +1463,23 @@ local function drawUI()
     end
     layoutRole()
     ST.campaignUI.layout(c,view=="Player")
+    local secondaryCount=0;local slot=0
+    for _,g in ipairs(groups) do if g.name==groupFor[view] then
+        for _,key in ipairs(g.pages) do
+            if secondary[key] then secondaryCount=secondaryCount+1 else
+                local t=tabs[key];t:ClearAllPoints();t:SetPoint("TOPLEFT",977,-292-slot*32);slot=slot+1
+            end
+        end
+    end end
+    if view~="Player" and secondaryCount>0 then
+        moreGM:ClearAllPoints();moreGM:SetPoint("TOPLEFT",977,-292-slot*32);moreGM:SetWidth(126);moreGM:SetText("More tools >");if secondary[view] then moreGM:LockHighlight() else moreGM:UnlockHighlight() end;moreGM:Show()
+    else moreGM:Hide() end
     for _,key in ipairs(views) do
         local p=pages[key]; local t=tabs[key]
         if key==view then p:Show(); if t then t:LockHighlight() end
         else p:Hide(); clearFocus(p); if t then t:UnlockHighlight() end end
         if t then
-            if groupFor[key]==groupFor[view] and view~="Player" then t:Show() else t:Hide() end
+            if groupFor[key]==groupFor[view] and view~="Player" and not secondary[key] then t:Show() else t:Hide() end
             setEnabled(t,c~=nil or key=="Campaigns" or key=="Quests" or key=="Dice" or key=="Ready check" or key=="Character cards")
         end
     end
@@ -1517,6 +1561,7 @@ function ST.navigate(name,id,restoreNew)
         playerLast={id=selected,new=formNew}
     end
     ST.sceneDraftChapter=nil
+    if view~=name and f.bcPageTurn then f.bcPageTurn() end
     view=name; selected=id or (name=="Run" and camp() and camp().activeScene or nil); formNew=restoreNew==true; ST.draw()
     return true
 end
@@ -1654,53 +1699,86 @@ SLASH_STORYTELLERSTOOLKIT3="/waywardquill"
 SLASH_STORYTELLERSTOOLKIT4="/quill"
 SlashCmdList.STORYTELLERSTOOLKIT=function(msg)
     msg=ST.trim(msg):lower()
+    local windowAction=msg:match("^window%s+(.+)$")
+    if windowAction and ST.workspaceCommand then ST.workspaceCommand(windowAction);return end
     if msg=="horizon" then if not f:IsShown() then ST.toggle() end horizonOpen();return end
     local minimapAction=msg:match("^minimap%s+(.+)$")
     if (msg=="minimap" or minimapAction) and ST.minimapCommand then
         if not ST.db then ST.init(); ST.draw() end
         ST.minimapCommand(minimapAction or "show"); return
     end
-    if msg=="help" then ST.print("Use /quill to open Player by default. /quill gm opens GM tools. Player tabs: /quill quick, /quill sheets, /quill handouts, /quill readiness. /quill builder, /quill quests, /quill adventures, /quill myadventures, /quill journal, /quill publish, /quill horizon, /quill dice, /quill ready, /quill status and /quill minimap show/hide/reset also work."); return end
+    if msg=="compose" or msg=="rpcompose" then
+        if ST.openRPComposer then return ST.openRPComposer({label=label,box=box,scrollBox=scrollBox,cycle=cycle,action=action,setBox=setBox}) end
+        return false
+    end
+    if msg=="help" then ST.print("Use /quill to open Player by default. /quill gm opens GM tools. Player tabs: /quill quick, /quill sheets, /quill handouts, /quill readiness. /quill builder, /quill quests, /quill adventures, /quill myadventures, /quill journal, /quill publish, /quill horizon, /quill dice, /quill ready, /quill status, /quill workshop, /quill offers, /quill compose and /quill minimap show/hide/reset also work."); return end
+    if (msg=="workshop" or msg=="offers" or msg=="sendhandout") and ST.buildWorkshopUI then
+        if not ST.db then ST.init(); ST.draw() end
+        if not allow() then return false end
+        if not f:IsShown() then ST.toggle() end
+        if not ST.workshopUI then
+            ST.workshopUI=ST.buildWorkshopUI({action=action,label=label,box=box,scrollBox=scrollBox,setBox=setBox,cycle=cycle,
+                modal=modal,registerModal=function(m) modals[#modals+1]=m;m:HookScript("OnHide",syncBlocker) end,showModal=showModal,
+                ask=ask,choose=choose,draw=ST.draw,builder=function() return SlashCmdList.STORYTELLERSTOOLKIT("builder") end,
+                run=function(id) if not ST.navigate("Campaigns") then return false end;if not ST.switchCampaign(id,false) then return false end;return ST.navigate("Run") end})
+        end
+        return ST.workshopUI.open(msg)
+    end
     if msg=="status" then ST.print(ST.uiStatus()); return end
     if msg=="builder" or msg=="campaignbuilder" then
         if not ST.db then ST.init(); ST.draw() end
         if not f:IsShown() then ST.toggle() end
-        if ST.navigate("Campaigns") then ST.blueprintUI.openCurrent(camp()) end
-        return
+        if ST.navigate("Campaigns") then ST.blueprintUI.openCurrent(camp());return true end
+        return false
     end
     if msg=="quests" or msg=="quest" then
         if not ST.db then ST.init(); ST.draw() end
         if not f:IsShown() then ST.toggle() end
-        ST.navigate("Quests"); return
+        return ST.navigate("Quests")
     end
     if msg=="journal" or msg=="publish" then
         if not ST.db then ST.init(); ST.draw() end
         if not f:IsShown() then ST.toggle() end
         if ST.navigate(msg=="journal" and "Player" or "Campaigns") then
             if msg=="journal" then ST.journalUI.open() else ST.journalUI.openGM(camp()) end
+            return true
         end
-        return
+        return false
     end
     if msg=="adventures" or msg=="myadventures" then
         if not ST.db then ST.init(); ST.draw() end
-        if msg=="adventures" then ST.openGM() else ST.navigate("Player") end
+        if not allow() then return false end
+        if msg=="adventures" then ST.openGM() elseif not ST.navigate("Player") then return false end
         if not f:IsShown() then ST.toggle() end
         if msg=="adventures" then ST.campaignUI.open() else ST.campaignUI.personal() end
-        return
+        return true
     end
     if msg=="quick" or msg=="sheets" or msg=="handouts" or msg=="readiness" then
         if not ST.db then ST.init(); ST.draw() end
         local modes={quick="Quick play",sheets="Optional sheets",handouts="Handout inbox",readiness="Readiness"}
-        ST.openPlayerTab(modes[msg]); if not f:IsShown() then ST.toggle() end; return
+        local ok=ST.openPlayerTab(modes[msg]); if not f:IsShown() then ST.toggle() end; return ok
     end
     if msg=="dice" or msg=="player" or msg=="ready" or msg=="gm" then
         if not ST.db then ST.init(); ST.draw() end
-        if msg=="gm" then ST.openGM() else ST.navigate(msg=="player" and "Player" or msg=="ready" and "Ready check" or "Dice") end; if not f:IsShown() then ST.toggle() end
+        local ok; if msg=="gm" then if not allow() then return false end; ST.openGM();ok=view~="Player" else ok=ST.navigate(msg=="player" and "Player" or msg=="ready" and "Ready check" or "Dice") end; if not f:IsShown() then ST.toggle() end;return ok
     else ST.toggle() end
 end
+SLASH_WAYWARDQUILLRPCOMPOSE1="/rpcompose"
+SlashCmdList.WAYWARDQUILLRPCOMPOSE=function() return SlashCmdList.STORYTELLERSTOOLKIT("compose") end
+BINDING_HEADER_WAYWARDQUILL="The Wayward Quill"
+BINDING_NAME_WAYWARDQUILL_RPCOMPOSE="Open roleplay composer"
+function WaywardQuill_OpenRPComposer() return SlashCmdList.STORYTELLERSTOOLKIT("compose") end
 local init=CreateFrame("Frame")
 init:RegisterEvent("ADDON_LOADED")
 init:SetScript("OnEvent",function(self,event,addon)
     if addon=="StorytellersToolkit" then ST.init(); ST.draw(); if ST.RefreshMinimap then ST.RefreshMinimap() end; ST.print("Ready. Type /quill to open Player, or /quill gm for GM tools.") end
 end)
 ST.frame=f
+
+-- Shared compact launcher and proportional workspace scaling.
+if ST.attachWorkspaceTools then
+    ST.attachWorkspaceTools(f,"The Wayward Quill",355,-19,function() return ST.db and ST.db.settings end,allow,ST.print)
+    if ST.workspacePlace then ST.workspacePlace(view=="Player" and 355 or 625,view=="Player" and -13 or -38) end
+end
+
+ST.TutorialTargets={{playerToggle,"Player tools are optional; no dice or sheet required to join.",1},{gmToggle,"GM means storyteller. Open authoring and campaign tools.",5}}
