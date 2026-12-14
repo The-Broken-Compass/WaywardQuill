@@ -433,6 +433,9 @@ YOUR FIRST QUEST | The Lantern at the Crossroads
 
 A quest is a reason to act, a handful of meaningful tasks, and an ending.
 You do not need a campaign, dice, TRP3, or an existing party to begin.
+GM means storyteller; NPC means a fictional non-player character.
+Public text is for players; GM notes are for you, not encrypted.
+Load sample quest below to practice without risking existing designs.
 
 1. STORY
 Click + New. Give your quest a short name and an optional setting. In the
@@ -443,9 +446,10 @@ Who asks for help? What is at stake? Why now? Save the quest.
 Click Save & objectives. Add one action at a time. Keep tasks flexible:
 "Find the missing lantern" is better than dictating exactly how players
 must solve it. Try Talk, Investigate, and Choice. Name the action, write
-the public prompt, and optionally add GM notes. Save each objective.
+the public prompt, and optionally add GM notes. Save each objective. A saved task should appear in the list; if you cannot
+navigate, save or discard your draft first.
 Freeform requires no dice. External/manual lets you use any ruleset.
-Local dice accepts d20, 2d6+3, or other valid notation and an optional DC.
+Local dice accepts d20, 2d6+3, or other valid notation and an optional DC (difficulty threshold). d20 means one 20-sided die.
 Dice never pick the story outcome for you. Complete goes to the next
 objective or success ending. Alternate can fail forward to the next
 objective, go to a later objective, or end differently. Optional steps
@@ -460,7 +464,8 @@ if they help. Save details.
 4. REVIEW & PLAYTEST
 Read the readiness checklist. Start a local playtest. Begin the quest,
 try both outcomes, optional skips, and rerun. Prepare public passage
-only if you want to confirm and narrate in chat. Nothing sends itself.
+only if you want to confirm and narrate in chat. Nothing sends itself. Confirming the channel is not sending; click the
+passage button separately only when your audience is ready.
 An optional roll can inform your GM decision. Keep secrets in GM notes.
 
 5. SHARE OR BUILD
@@ -468,7 +473,8 @@ Export a WQQ1 standalone quest (includes GM instructions; send only to
 other storytellers). Import creates a separate copy. Export STK3 via the
 build dialog if a group already uses modules. Build into a new adventure
 to use the Run dashboard, or append a copy into a chosen campaign chapter.
-The original design stays reusable. Optional Extended draft creates a
+The original design stays reusable. A local playtest is not a saved group
+run. Keep the WQQ1 code private from players because it includes spoilers. Optional Extended draft creates a
 creator plan or native import if the supported plugin is installed.
 
 USING CAMPFIRE TALES

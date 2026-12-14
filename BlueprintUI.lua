@@ -307,7 +307,9 @@ function ST.buildBlueprintUI(U)
 
 A campaign is a sequence of quests with meaningful choices. Start by creating
 two or three small quests in Quest Designer. Each should have a hook,
-objectives, and a success ending. Alternate endings may fail forward.
+objectives, and a success ending. Alternate endings may fail forward (the story continues despite a setback).
+A chapter organizes quests. A playthrough is one group's progress, separate
+from the reusable campaign design. Use the sample below before your own.
 
 1. Create a design, name it and give it a short premise and setting.
 2. Add chapters. Select one and attach saved quests. This takes a snapshot;
@@ -318,6 +320,7 @@ objectives, and a success ending. Alternate endings may fail forward.
    All requires both; Any allows either route. No prerequisite means the
    quest is unlocked from the start. Chapter order organizes the story;
    unlock rules control access. Make your finale reachable on either path.
+A finale is an ending that closes a group run; side quests are optional.
 4. Validate. Fix broken dependencies or incomplete quests. Try the sample:
    The Missing Compass opens either a rescue or a reconciliation ending.
    A small optional clue can be explored before the finale.
@@ -325,10 +328,12 @@ objectives, and a success ending. Alternate endings may fail forward.
    it with the normal Run dashboard. Narrate and roll only if you choose.
    Use Campaign progress to resume or record Success / Alternate after the
    group reaches an ending. A finale closes that run. Start another group
-   from the same design to explore the other branch.
+   from the same design to explore the other branch. Check that Group A's
+rescue remains unchanged when Group B chooses the alternate route.
 6. Optional RP assets: prepare an item or document or customize an existing
    game NPC. Quill makes a reviewed native import if Extended is supported;
-   otherwise copy a manual plan. No addon or dice are required of players.
+   otherwise copy a manual plan. An NPC customization uses an existing game
+creature, not a new spawned NPC. No addon or dice are required of players.
 7. Export WQC1 to give a storyteller the design and embedded quest snapshots.
    Import creates a separate design. Group progress stays local. STK4 still
    backs up the materialized adventure, not the blueprint progression ledger.

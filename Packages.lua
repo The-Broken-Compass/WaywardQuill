@@ -275,6 +275,12 @@ local function exportPackage(c,kind,id,freshName)
     return result
 end
 function ST.exportPackage(c,kind,id) return exportPackage(c,kind,id) end
+-- Community adventure templates contain authored GM material, but no live roster,
+-- progress, recap or timeline. Ordinary full backups remain separate.
+function ST.exportAdventureDesign(c)
+    if not c or ST.campaign(c.id)~=c then return nil,"Choose a saved adventure." end
+    return exportPackage(c,"Campaign",nil,"New playthrough")
+end
 function ST.inspectPackage(input)
     if type(input)~="string" or #input>ST.backupLimit then return nil,"Package exceeds the 200,000-byte limit." end
     local s=ST.trim(input)

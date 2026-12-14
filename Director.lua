@@ -84,6 +84,30 @@ function ST.buildAdvancedUI(U)
     a(setup.right,"Edit scene",246,-430,180,function() ST.navigate("Scenes",selected()) end)
     lab(setup.right,"Link assets for the live Run dashboard. Blank condition = unrestricted.",15,-478,"GameFontHighlightSmall")
     setup.new:SetText("Scenes"); setup.new:SetScript("OnClick",function() ST.navigate("Scenes") end)
+    -- Scene atmosphere is a separate, explicit action, never part of scene activation.
+    local atmosphereModal=modal(570,420,"Optional Scene Director")
+    local atmosphereText=lab(atmosphereModal,"",15,-48,"GameFontHighlightSmall");atmosphereText:SetWidth(540)
+    local ac,aid
+    local function refreshAtmosphere()
+        local r=ac and ST.record(ac,"scene",aid)
+        local name,details="None","Choose an atmosphere below."
+        for _,v in ipairs(ST.sceneAtmosphereChoices()) do if r and r.horizonAtmosphere==v.id then name=v.title;details=v.description end end
+        atmosphereText:SetText("Scene: "..plain(r and r.title or "(missing)").."\nSaved atmosphere: "..name.."\n"..details.."\nOnly the recipe ID is sent; no story text or GM notes.")
+    end
+    local function openAtmosphere(c,id)
+        if not U.allow() or not c or not ST.record(c,"scene",id) then notice("Save/select a scene first.");return end
+        ac,aid=c,id;refreshAtmosphere();U.showModal(atmosphereModal)
+    end
+    a(atmosphereModal,"Choose atmosphere",15,-143,262,function()
+        local rows=ST.sceneAtmosphereChoices();if #rows==0 then notice("Install and enable matching Quiet Horizon.");return end
+        atmosphereModal:Hide();choose(rows,nil,function(r) local ok,msg=ST.setSceneAtmosphere(ac,aid,r and r.id);notice(msg);refreshAtmosphere();U.showModal(atmosphereModal) end,true)
+    end)
+    a(atmosphereModal,"Clear saved atmosphere",293,-143,262,function() local ok,msg=ST.setSceneAtmosphere(ac,aid,nil);notice(msg);refreshAtmosphere() end)
+    local explain=lab(atmosphereModal,"Activate this scene in Run, then click Invite group. Recipients must opt in and approve locally. Preview lasts 15 seconds; applied atmosphere expires after five minutes. End invitation or tell players /qh scene restore. Local scene associations are not included in exported packages.",15,-190,"GameFontHighlightSmall");explain:SetWidth(540)
+    a(atmosphereModal,"Invite group",15,-290,262,function() local ok,msg=ST.inviteSceneAtmosphere(ac,aid);notice(msg);if ok then atmosphereModal:Hide() end end)
+    a(atmosphereModal,"End last invitation",293,-290,262,function() local ok,msg=ST.endSceneAtmosphere();notice(msg) end)
+    a(atmosphereModal,"Done",15,-368,540,function() atmosphereModal:Hide() end)
+    a(setup.right,"Scene atmosphere",435,-430,238,function() if not isNew() then openAtmosphere(camp(),selected()) end end)
     -- NPC topic cues with optional flags.
     local cues=P.Cues; local cueIndex,cd
     form(cues,{{"title","Conversation topic",15,-55,658,nil,100},{"dialogue","PUBLIC dialogue",15,-108,658,125,12000},{"notes","PRIVATE acting notes",15,-259,658,82,12000},{"expected","Flag must equal",330,-371,343,nil,150}})
@@ -143,6 +167,7 @@ function ST.buildAdvancedUI(U)
     a(h.right,"Copy for player",190,-433,165,function() if not U.allow() then return end local r=current(camp().handouts); local data,e=ST.exportHandout(r); if data then U.showText(data,"WQH1 PLAYER HANDOUT ONLY. Copy and give to a player privately; no GM notes.",false) else notice(e) end end)
     a(h.right,"Prepare text",365,-433,165,function() if U.allow() then local r=current(camp().handouts); if r then U.prepare(r.body,"Public handout") end end end)
     a(h.right,"Delete",540,-433,133,function() del(camp().handouts,current(camp().handouts),function(r) ST.deleteAdvanced(camp(),"handouts",r.id) end) end)
+    if ST.buildWorkshopUI then a(h.right,"Direct handout delivery",15,-473,265,function() return SlashCmdList.STORYTELLERSTOOLKIT("sendhandout") end) end
     -- The same resolution vocabulary applies to rulesets and advanced checks.
     local function ruleForm(p,checkMode)
         form(p,{{"title",checkMode and "Check name (advanced)" or "Ruleset name",15,-12,658,nil,100},{"notation","Dice / external notation (optional)",15,-60,316,nil,100},{"dc","Threshold (optional)",350,-60,156,nil,10},{"criticalSuccess","Critical success",15,-161,200,nil,10},{"criticalFailure","Critical failure",236,-161,200,nil,10},{"partialMargin","Partial margin",457,-161,216,nil,10}})
@@ -175,6 +200,7 @@ function ST.buildAdvancedUI(U)
     lab(run.right,"PUBLIC narration",15,-48,"GameFontHighlightSmall"); lab(run.right,"PRIVATE GM notes",15,-192,"GameFontHighlightSmall")
     local ba,bb
     local function active() local c=camp(); return c and ST.record(c,"scene",c.activeScene) end
+    a(run.right,"Scene atmosphere",410,-3,263,function() local r=active();if r then openAtmosphere(camp(),r.id) else notice("Activate a saved scene first.") end end)
     run.controls.runNarration=a(run.right,"Prepare narration",15,-375,180,function() local r=active(); if r then U.prepare(r.narration,"Scene narration") end end)
     run.controls.runSetup=a(run.right,"Scene setup",205,-375,192,function() if active() then ST.navigate("Scene setup",active().id) end end)
     local function follow(b) local r=active(); if not r then return end local next,e=ST.follow(camp(),r.id,b); if next then select(next.id,false); draw() else notice(e) end end
@@ -300,7 +326,7 @@ function ST.buildAdvancedUI(U)
     function ST.openPlayerTab(v) if playerTabs[v] then return setPlayerMode(v) end return false end
     for i,v in ipairs({"Quick play","Optional sheets","Handout inbox","Readiness"}) do
         local mode=v
-        playerTabs[v]=a(U.playerNav,v,(i-1)*144,0,140,function() ST.lastNavClick=mode; ST.openPlayerTab(mode) end)
+        playerTabs[v]=a(U.playerNav,v,0,-(i-1)*32,126,function() ST.lastNavClick=mode; ST.openPlayerTab(mode) end);ST.bookmark(playerTabs[v])
     end
     local playerRecord=lab(player.right,"",15,-13,"GameFontHighlightSmall"); playerRecord:SetWidth(310)
     local playerRecords=a(player.right,"Saved notes",337,-10,205,function()
@@ -335,6 +361,7 @@ function ST.buildAdvancedUI(U)
     sendRoll=a(quick.right,"Prepare roll for chat",350,-147,323,function()
         if lastPlayerRoll then U.prepare(lastPlayerRoll.text,"Local dice result") end
     end)
+    if ST.openRPComposer then a(quick.right,"Roleplay composer",15,-468,225,function() return SlashCmdList.STORYTELLERSTOOLKIT("compose") end) end
     a(quick.right,"Save personal note",15,-390,225,function()
         local r,e=ST.playerNote(quick.form.text:GetText(),not isNew() and selected() or nil)
         if r then select(r.id,false); draw(); notice("Personal note saved.") else notice(e) end
@@ -404,7 +431,7 @@ function ST.buildAdvancedUI(U)
     -- Optional TRP3 import and local profile association.
     local autoButton
     local linkLabel=lab(sheet.right,"",15,-475,"GameFontHighlightSmall"); linkLabel:SetWidth(658)
-    local trpPreview=modal(680,495,"Preview a new sheet from TRP3")
+    local trpPreview=modal(680,495,"Preview a new sheet from RP profile")
     local trpPreviewInfo=lab(trpPreview,"",15,-43,"GameFontHighlightSmall"); trpPreviewInfo:SetWidth(644)
     local trpPreviewContent=U.scrollBox(trpPreview,15,-86,650,329,16000,true,false)
     local draftInfo,draftSheet
@@ -415,14 +442,14 @@ function ST.buildAdvancedUI(U)
     end)
     a(trpPreview,"Cancel",345,-440,320,function() trpPreview:Hide() end)
     trpPreview:HookScript("OnHide",function() draftInfo=nil; draftSheet=nil; trpPreviewContent:ClearFocus(); txt(trpPreviewContent,"") end)
-    local createTRP=a(sheet.right,"Create from TRP3",15,-443,210,function()
+    local createTRP=a(sheet.right,"Create from RP profile",15,-443,210,function()
         if not U.allow() then return end
         local info=ST.trpCurrent(); local draft,e=ST.trpDraft(info)
         if not draft then notice(e); return end
         local r=ST.trpLinked(info)
         if r then select(r.id,false); draw(); notice("Opened the sheet linked to this TRP3 profile."); return end
         U.showModal(trpPreview); draftInfo=info; draftSheet=draft
-        trpPreviewInfo:SetText(info.id and "A named profile will be linked locally. No data will be shared." or "No stable named TRP3 profile. This sheet will be created without a link.")
+        trpPreviewInfo:SetText(info.id and "A named profile will be linked locally. No data will be shared." or ((info.provider or "RP profile")..": local identity snapshot, no permanent provider link."))
         txt(trpPreviewContent,draft.title.."\n"..draft.concept.."\n\n"..draft.identity.."\n\nMechanics, inventory, conditions and personal notes stay blank.")
     end)
     local identityModal=modal(680,500,"Sheet identity and TRP3 profile")
@@ -522,6 +549,7 @@ function ST.buildAdvancedUI(U)
     handPreview:HookScript("OnHide",function() pendingHandout=nil; txt(handPreviewBody,""); handPreviewTitle:SetText("") end)
     a(inbox.right,"Import handout",15,-354,275,function() if U.allow() then U.showModal(handImport); txt(handInput,"") end end)
     local deleteHandout=a(inbox.right,"Delete handout",355,-354,318,function() local list=ST.db.player.handouts; del(list,current(list),function(r) local _,i=ST.find(list,r.id); table.remove(list,i) end) end)
+    if ST.buildWorkshopUI then a(inbox.right,"Review direct offers",15,-392,275,function() return SlashCmdList.STORYTELLERSTOOLKIT("offers") end) end
     local readiness=subform(player,{})
     playerForms.Readiness=readiness
     local statusText=lab(readiness.right,"",15,-12,"GameFontNormalLarge"); statusText:SetWidth(650)
@@ -553,9 +581,9 @@ function ST.buildAdvancedUI(U)
         draw()
     end)
     lab(readiness.right,"No sheet is needed. Silence means unknown, not a failed ready check.",15,-420,"GameFontHighlightSmall")
-    local readinessTRP=a(readiness.right,"TRP3 integration: On",15,-444,322,function()
+    local readinessTRP=a(readiness.right,"RP profile integration: On",15,-444,322,function()
         ST.db.settings.trp3=not ST.db.settings.trp3; ST.ready.queue={}; followKey=nil; draw()
-        notice(ST.db.settings.trp3 and "Optional TRP3 integration enabled." or "TRP3 disabled. Manual sheets still work.")
+        notice(ST.db.settings.trp3 and "Optional RP profile integration enabled." or "RP profile integration disabled. Manual sheets still work.")
     end)
     -- Independent popup, separate from the main modal stack so it cannot discard a GM draft.
     if StaticPopupDialogs then
@@ -752,7 +780,7 @@ function ST.buildAdvancedUI(U)
                 linkLabel:SetText(plain(link and (info and info.id==link and "Linked to active TRP3 profile" or "Linked to another TRP3 profile") or (info and "No profile link | Identity is editable" or "TRP3 optional | Manual sheets work normally")))
             elseif playerMode=="Readiness" then
                 local pl=ST.db.player; local sh=ST.trpReadySheet(); readinessKey=sh and sh.id or (pl.readyShare and "paused" or "off"); statusText:SetText(sh and ((pl.readyStatus==false and "Approved; responses off: " or "Sharing: ")..plain(sh.title)) or pl.readyShare and "Sharing paused: active profile mismatch" or "Sheet sharing: Off"); txt(readyPreview,sh and ST.readyText(ST.readyProjection(sh)) or "No sheet details are automatically sent. Enable sharing only if you want to share the selected sheet."); responseButton:SetText("Status responses: "..(pl.readyStatus~=false and "On" or "Off").." (click to toggle)")
-                U.enable(enableSharing,#pl.sheets>0); U.enable(disableSharing,pl.readyShare); readinessTRP:SetText("TRP3 integration: "..(ST.db.settings.trp3 and "On" or "Off"))
+                U.enable(enableSharing,#pl.sheets>0); U.enable(disableSharing,pl.readyShare); readinessTRP:SetText("RP profile integration: "..(ST.db.settings.trp3 and "On" or "Off"))
             else handTitle:SetText(r and plain(r.title.." | "..r.kind) or "Your handout inbox"); txt(handBody,r and r.body or "Nothing to read yet. Your storyteller may give you a WQH1 handout. Choose Import handout to preview it, then accept or decline. You can also roleplay without any handouts."); U.enable(deleteHandout,r~=nil) end
     end
     D.drawers["Tools"]=function(c,p,r,list)

@@ -25,6 +25,34 @@ function ST.call(fn,...)
     local ok,a,b=pcall(fn,...)
     if ok and ST.safe(a) and ST.safe(b) then return a,b end
 end
+-- Forever names are first name + surname, never Name-Realm. A hyphenated
+-- two-component spelling is accepted as a legacy alias, not a realm guess.
+function ST.networkName(name)
+    if not ST.safe(name) or type(name)~="string" or #name>100 or name=="" or name:find("[%c|,:;]") then return nil end
+    if ST.edition=="Forever" then
+        local a,b=name:match("^([^%s%-]+) ([^%s%-]+)$")
+        if not a then a,b=name:match("^([^%s%-]+)%-([^%s%-]+)$") end
+        if a and b then return a.." "..b end
+        return nil
+    end
+    if name:find("%s") then return nil end
+    local realm=ST.call(GetNormalizedRealmName)
+    if not name:find("-",1,true) and type(realm)=="string" and realm~="" then name=name.."-"..realm end
+    return name
+end
+function ST.networkKey(name)
+    local n=ST.networkName(name); return n and n:lower()
+end
+function ST.networkUnit(unit)
+    local n,r=ST.call(UnitFullName,unit)
+    if ST.edition=="Forever" then
+        return ST.networkName(ST.call(GetUnitName,unit,true)) or ST.networkName(n) or
+            (type(n)=="string" and type(r)=="string" and ST.networkName(n.." "..r)) or nil
+    end
+    if type(n)~="string" or n=="" then return nil end
+    if type(r)=="string" and r~="" and not n:find("-",1,true) then n=n.."-"..r end
+    return ST.networkName(n)
+end
 -- Retail requires a known-unlocked predicate. Forever also supports clients
 -- without that predicate; if it exists but fails or reports a lock, refuse.
 function ST.messagingRestricted()
@@ -278,4 +306,160 @@ function ST.saveRecap(c,id,text,visibility)
     if not r or text=="" then return nil,"Enter recap text." end
     if visibility~="Public" and visibility~="Private" then return nil,"Choose recap visibility." end
     r.text=text r.visibility=visibility return r
+end
+
+
+-- Collection-owned button factory: flat surfaces, readable text and native highlight/disabled states.
+function ST.styleButton(b)
+    if not (b and b.SetNormalTexture and b.SetPushedTexture and b.SetDisabledTexture and b.SetHighlightTexture and b.SetNormalFontObject) then return b end
+    local prefix="Interface\\AddOns\\StorytellersToolkit\\Media\\BCButton"
+    b:SetNormalTexture(prefix.."Normal");b:SetPushedTexture(prefix.."Pressed");b:SetDisabledTexture(prefix.."Disabled");b:SetHighlightTexture(prefix.."Hover","BLEND")
+    b:SetNormalFontObject("GameFontHighlightSmall")
+    if b.SetHighlightFontObject then b:SetHighlightFontObject("GameFontHighlightSmall") end
+    if b.SetDisabledFontObject then b:SetDisabledFontObject("GameFontDisableSmall") end
+    return b
+end
+function ST.newButton(parent)
+    if type(CreateFrame)~="function" then return end
+    local b=CreateFrame("Button",nil,parent)
+    if not (b.SetNormalFontObject and b.SetNormalTexture and b.SetPushedTexture and b.SetDisabledTexture and b.SetHighlightTexture) then if b.Hide then b:Hide() end;return CreateFrame("Button",nil,parent,"UIPanelButtonTemplate") end
+    if not (b.CreateFontString and b.SetFontString) then if b.Hide then b:Hide() end;return CreateFrame("Button",nil,parent,"UIPanelButtonTemplate") end
+    local text=b:CreateFontString(nil,"OVERLAY","GameFontHighlightSmall")
+    text:SetPoint("LEFT",b,"LEFT",4,0);text:SetPoint("RIGHT",b,"RIGHT",-4,0)
+    if text.SetDrawLayer then text:SetDrawLayer("OVERLAY",7) end
+    if text.SetJustifyH then text:SetJustifyH("CENTER") end
+    if text.SetWordWrap then text:SetWordWrap(false) end
+    b:SetFontString(text)
+    if b.RegisterForClicks then b:RegisterForClicks("LeftButtonUp") end
+    if b.EnableMouse then b:EnableMouse(true) end
+    return ST.styleButton(b)
+end
+
+-- Decorative book surfaces and bookmark-shaped navigation. Never capture mouse input.
+function ST.bookmark(b)
+    if not (b and b.SetNormalTexture and b.SetPushedTexture and b.SetDisabledTexture and b.SetHighlightTexture) then return b end
+    local p="Interface\\AddOns\\StorytellersToolkit\\Media\\BCBookmark"
+    b:SetNormalTexture(p.."Normal");b:SetPushedTexture(p.."Pressed");b:SetDisabledTexture(p.."Disabled");b:SetHighlightTexture(p.."Hover","BLEND")
+    return b
+end
+-- Each independent window must composite as a unit. Without native top-level
+-- behavior, children of two DIALOG-strata books can render interleaved.
+-- Leave parent alpha, camera state, other addons and saved drafts untouched.
+function ST.stackWindow(f)
+    if not f or f.bcWindowStack then return end
+    f.bcWindowStack=true
+    local top=false
+    if type(f.SetToplevel)=="function" then
+        local ok,result=pcall(f.SetToplevel,f,true);top=ok and result~=false
+    end
+    if type(f.SetFlattensRenderLayers)=="function" then
+        pcall(f.SetFlattensRenderLayers,f,true)
+    end
+    -- SetToplevel raises on click/show and implicitly flattens on supported
+    -- clients. Explicit Raise on opening also covers older implementations.
+    local function raise(self)
+        if type(self.Raise)=="function" then pcall(self.Raise,self) end
+    end
+    if type(f.HookScript)=="function" then
+        f:HookScript("OnShow",raise)
+        if not top then f:HookScript("OnMouseDown",raise) end
+    end
+end
+-- Nine-slice leather cover and leaf edges; never stretch the border into the content.
+local function fixedBookTrim(f,path)
+    if not f.CreateTexture then return end
+    local cut={0,40/512,472/512,1};local slices={}
+    for y=1,3 do for x=1,3 do
+        local t=f:CreateTexture(nil,"BACKGROUND",nil,1)
+        t:SetTexture(path);t:SetTexCoord(cut[x],cut[x+1],cut[y],cut[y+1]);slices[#slices+1]=t
+    end end
+    local function layout()
+        local edge=f:GetHeight()<100 and 8 or 16
+        local left={{"TOPLEFT",0},{"TOPLEFT",edge},{"TOPRIGHT",-edge}}
+        local right={{"TOPLEFT",edge},{"TOPRIGHT",-edge},{"TOPRIGHT",0}}
+        local top={{"TOPLEFT",0},{"TOPLEFT",-edge},{"BOTTOMLEFT",edge}}
+        local bottom={{"TOPLEFT",-edge},{"BOTTOMLEFT",edge},{"BOTTOMLEFT",0}}
+        for y=1,3 do for x=1,3 do
+            local t=slices[(y-1)*3+x];t:ClearAllPoints()
+            local function anchor(point,h,v)
+                local horizontal=h[1]:find("RIGHT",1,true) and "RIGHT" or "LEFT"
+                local vertical=v[1]:find("BOTTOM",1,true) and "BOTTOM" or "TOP"
+                t:SetPoint(point,f,vertical..horizontal,h[2],v[2])
+            end
+            anchor("TOPLEFT",left[x],top[y]);anchor("BOTTOMRIGHT",right[x],bottom[y])
+        end end
+    end
+    f.bcTrimLayout=layout;layout()
+    if f.HookScript then f:HookScript("OnSizeChanged",layout) end
+end
+function ST.bookGutter(f,x,top,bottom,width)
+    if not f or not f.CreateTexture then return end
+    if not f.bcGutter then
+        local t=f:CreateTexture(nil,"BACKGROUND",nil,2)
+        t:SetTexture("Interface\\AddOns\\StorytellersToolkit\\Media\\BCBinding.tga")
+        t:SetTexCoord(0,1,0,1);f.bcGutter=t
+        f:HookScript("OnSizeChanged",function(self,_,h)
+            if self.bcGutterConfig and h>self.bcGutterConfig[1]+self.bcGutterConfig[2]+12 then t:Show() else t:Hide() end
+        end)
+    end
+    local t=f.bcGutter
+    if not x then f.bcGutterConfig=nil;t:Hide();return end
+    f.bcGutterConfig={top,bottom};t:ClearAllPoints();t:SetPoint("TOPLEFT",f,"TOPLEFT",x-width/2,-top)
+    t:SetPoint("BOTTOMRIGHT",f,"BOTTOMLEFT",x+width/2,bottom)
+    if f:GetHeight()>top+bottom+12 then t:Show() else t:Hide() end
+end
+-- A dedicated facing leaf for bookmarks, fixed to the real navigation column.
+function ST.bookLeaf(f,x,top,bottom,width)
+    if not f or not f.CreateTexture then return end
+    if not f.bcLeaf then
+        local t=f:CreateTexture(nil,"BACKGROUND",nil,2)
+        t:SetTexture("Interface\\AddOns\\StorytellersToolkit\\Media\\BCLeaf.tga");f.bcLeaf=t
+        if f.HookScript then f:HookScript("OnSizeChanged",function(self,_,h)
+            local b=self.bcLeafBounds;if b and h>b[1]+b[2]+12 then t:Show() else t:Hide() end
+        end) end
+    end
+    local t=f.bcLeaf
+    if not x then f.bcLeafBounds=nil;t:Hide();return end
+    f.bcLeafBounds={top,bottom};t:ClearAllPoints();t:SetPoint("TOPLEFT",f,"TOPLEFT",x,-top)
+    t:SetPoint("BOTTOMRIGHT",f,"BOTTOMLEFT",x+width,bottom)
+    if f:GetHeight()>top+bottom+12 then t:Show() else t:Hide() end
+end
+-- Colophon occupies unused bookmark-leaf space, not the editable page.
+function ST.bookColophon(f,x,y,size)
+    if not f or not f.CreateTexture then return end
+    if not f.bcColophon then
+        local t=f:CreateTexture(nil,"BACKGROUND",nil,3)
+        t:SetTexture("Interface\\AddOns\\StorytellersToolkit\\Media\\BCColophon.tga");f.bcColophon=t
+        if f.HookScript then f:HookScript("OnSizeChanged",function(self,_,h) if h<100 then t:Hide() elseif self.bcColophonEnabled then t:Show() end end) end
+    end
+    local t=f.bcColophon;f.bcColophonEnabled=x~=nil
+    if not x then t:Hide();return end
+    t:ClearAllPoints();t:SetPoint("TOPLEFT",f,"TOPLEFT",x,y);t:SetSize(size,size);t:Show()
+end
+function ST.bookWindow(f,kind)
+    if not f or f.bcBook then return end
+    f.bcBook=true
+    ST.stackWindow(f)
+    local path="Interface\\AddOns\\StorytellersToolkit\\Media\\".."BookPage.tga"
+    if f.SetBackdrop and f.SetBackdropColor then
+        f:SetBackdrop({bgFile="Interface\\Buttons\\WHITE8X8",tile=false});f:SetBackdropColor(.045,.065,.075,1)
+    end
+    -- A solid backdrop avoids a second stretched border beneath the fixed trim.
+    pcall(fixedBookTrim,f,path)
+    -- On clients exposing animations, a fading page-edge accent suggests turning a page.
+    -- No layout or content is animated; no per-frame Lua work or capture interference.
+    if not (f.CreateTexture and f.CreateAnimationGroup) then return end
+    local ok=pcall(function()
+        local t=f:CreateTexture(nil,"BACKGROUND",nil,4)
+        t:SetPoint("TOPLEFT",f,"TOPLEFT",17,-17);t:SetPoint("BOTTOMRIGHT",f,"BOTTOMRIGHT",-17,17)
+        t:SetColorTexture(0.859,0.733,0.455,0.12);t:Hide()
+        local g=t:CreateAnimationGroup();local a=g:CreateAnimation("Alpha");a:SetFromAlpha(1);a:SetToAlpha(0);a:SetDuration(.18)
+        g:SetScript("OnFinished",function() t:Hide();t:SetAlpha(1) end)
+        f.bcPageTurn=function()
+            if type(GetCVarBool)=="function" then local ok,v=pcall(GetCVarBool,"reducedMotion");if ok and v==true then return end end
+            g:Stop();t:SetAlpha(1);t:Show();g:Play()
+        end
+        f:HookScript("OnShow",function() f.bcPageTurn() end)
+        f:HookScript("OnHide",function() g:Stop();t:Hide() end)
+    end)
 end

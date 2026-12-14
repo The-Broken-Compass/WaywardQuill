@@ -2,6 +2,29 @@
 
 All notable changes to The Wayward Quill. Newest first. Releases up to 0.9.5 target WoW: Forever (Interface 16001); 0.10.0 onwards ships one package for Forever and Retail.
 
+## [0.13.29] - beta, Forever and Retail
+
+Upstream released 0.13.3 to 0.13.29 as paired Forever and Retail builds, last shipped in the Broken Compass Composer Recovery collection. The Lua is identical in both apart from the version and edition, so this stays one package.
+
+### Added
+
+- Guided help: in-game lessons (`/quill tutorial`) with search, replay, a reminder when you finish and adjustable text size (`/quill text 100`, `125`, `150`).
+- Workshop (`/quill workshop`): an NPC compendium you copy into adventures, living encounters with goals, choices and outcomes, and sending a handout to a player who reviews it in `/quill offers`. Offers expire after five minutes.
+- Creator Library (`/bccreator`): reusable adventure templates, modules, encounters and BCRS1 rulesets.
+- Chat composer: prepare a passage or roll, pick the channel, then send. Native mouse selection by default with an assisted fallback, and an explicit retry if chat refuses.
+- Scene Director and scene atmosphere for GMs.
+- Connected Compass (`/bc`): a shared hub for the installed Broken Compass addons with title search, review shortcuts and notices. Shift-right-click any Broken Compass minimap button.
+- Roleplay Card bridge to Quiet Horizon, and profile companions: create a local sheet draft from MyRolePlay, MSP or TRP3 and see cached public RP names in character cards and encounter rosters. Nothing is written to a profile or shared on its own.
+- Key bindings (`Bindings.xml`).
+- Player docs in the addon folder: `START-HERE.txt`, `REFERENCE.txt`, `ROLEPLAY-CARD.txt` and `COLLECTION-START.txt`. Where Forever and Retail differ, both versions are in the one file.
+
+### Changed
+
+- Book-style windows with right-edge bookmarks; overlapping windows stack properly, resize from the corner and close without losing saved work.
+- Forever routes messages by full character name, with legacy aliases; Retail keeps realm handling.
+- `README.txt` is upstream's again.
+- Upstream QA notes for these releases are in `docs/qa/`.
+
 ## [0.13.2] - beta, Forever and Retail
 
 Upstream released 0.10.1 to 0.13.2 as paired Forever and Retail builds. The Lua is identical in both apart from the version and edition, so this stays one package.

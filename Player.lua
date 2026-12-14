@@ -35,6 +35,7 @@ function ST.saveSheet(raw,id)
     if v.title=="" then return nil,"Enter a name for this optional sheet." end
     if not r then r={id=ST.id()}; p.sheets[#p.sheets+1]=r end
     for k,x in pairs(v) do r[k]=x end
+    r.cardRevision=(tonumber(r.cardRevision) or 0)+1
     -- Keep consent tied to a reviewed snapshot, even if saved outside the UI.
     if id and p.readyShare and p.readySheet==id then
         if ST.setReadySheet then ST.setReadySheet(nil,false) else p.readyShare=false; p.readySheet="" end

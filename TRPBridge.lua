@@ -47,7 +47,7 @@ local function snapshot(raw,localProfile)
     end
     return out
 end
-function ST.trpCurrent(summaryOnly)
+local function nativeCurrent(summaryOnly)
     local ok,out=pcall(function()
         local p=tbl(api().profile)
         local raw=ST.call(p.getPlayerCurrentProfile)
@@ -61,6 +61,11 @@ function ST.trpCurrent(summaryOnly)
     end)
     return ok and out or nil
 end
+function ST.trpCurrent(summaryOnly)
+ local r=nativeCurrent(summaryOnly);if r then r.provider='TRP3';return r end
+ if not ST.db or not ST.db.settings.trp3 or (ST.messagingRestricted and ST.messagingRestricted()) or not ST.ProfileReader then return end
+ local v=ST.ProfileReader.read(nil,true);if v then v.icon=ST.sheetIcon(v.icon);if summaryOnly then v.description=nil;v.history=nil end;return v end
+end
 local function add(lines,k,v) if v and v~="" then lines[#lines+1]=k..": "..v end end
 function ST.trpIdentity(r)
     local lines={}
@@ -69,7 +74,7 @@ function ST.trpIdentity(r)
     return ST.clean(table.concat(lines,"\n"),12000)
 end
 function ST.trpDraft(r)
-    if not r then return nil,"TRP3 is unavailable or disabled. You can still create sheets manually." end
+    if not r then return nil,"No readable RP profile. You can still create sheets manually." end
     local title=r.name~="" and r.name or r.profileName~="" and r.profileName or "New roleplay character"
     local parts={}; for _,v in ipairs({r.race,r.class,r.occupation}) do if v~="" then parts[#parts+1]=v end end
     return {title=title,concept=ST.clean(table.concat(parts," / "),300),identity=ST.trpIdentity(r),icon=r.icon}
@@ -100,7 +105,7 @@ function ST.trpLinkSheet(sheetID,profileID)
 end
 function ST.trpCreateSheet(info,draft)
     local now=ST.trpCurrent(true)
-    if not now or now.id~=info.id or now.name~=info.name or now.profileName~=info.profileName then return nil,"TRP3 profile changed. Preview it again." end
+    if not now or now.id~=info.id or now.name~=info.name or now.profileName~=info.profileName or now.provider~=info.provider then return nil,"TRP3 profile changed. Preview it again." end
     local existing=ST.trpLinked(now); if existing then return nil,"This profile already has a linked sheet." end
     local r,e=ST.saveSheet(draft)
     if r and now.id then ST.trpLinkSheet(r.id,now.id) end
@@ -124,7 +129,7 @@ function ST.trpHasSheet()
     if active and active.id then return ST.trpLinked(active)~=nil end
     return #p.sheets>0
 end
-function ST.trpRemote(name)
+local function nativeRemote(name)
     if not ST.safe(name) or type(name)~="string" or name=="" then return nil end
     if ST.messagingRestricted() then return nil end
     local ok,out=pcall(function()
@@ -139,6 +144,14 @@ function ST.trpRemote(name)
         return v
     end)
     return ok and out or nil
+end
+function ST.trpRemote(name)
+ if not ST.db or not ST.db.settings.trp3 or ST.messagingRestricted() then return end
+ local P=ST.ProfileReader;if P and P.ignored(name) then return end
+ local r=nativeRemote(name);if r and r.name~='' then r.provider='TRP3';return r end
+ if ST.edition=='Forever' and P then for _,alias in ipairs(P.keys(name)) do if alias~=name then local v=nativeRemote(alias);if v and v.name~='' then v.provider='TRP3';return v end end end end
+ if P then local v=P.read(name,false);if v then v.icon=ST.sheetIcon(v.icon);return v end end
+ return r
 end
 function ST.trpOpenProfile(name)
     local r=ST.trpRemote(name); local a=api()
@@ -178,8 +191,8 @@ function ST.cardText(r)
     add(lines,"Game character",r.gameName or "(manual encounter actor)")
     add(lines,"Source",table.concat(r.sources,", "))
     if r.rp then
-        add(lines,"RP name",r.rp.name); add(lines,"Title",r.rp.title); add(lines,"Race",r.rp.race); add(lines,"Class",r.rp.class); add(lines,"Occupation",r.rp.occupation); add(lines,"Appearance",r.rp.appearance); add(lines,"Currently",r.rp.currently); add(lines,"Roleplay status (cached)",r.rp.status)
-    else lines[#lines+1]="TRP3 profile unavailable; game identity still works." end
+        add(lines,"Profile provider",r.rp.provider); add(lines,"RP name",r.rp.name); add(lines,"Title",r.rp.title); add(lines,"Race",r.rp.race); add(lines,"Class",r.rp.class); add(lines,"Occupation",r.rp.occupation); add(lines,"Appearance",r.rp.appearance); add(lines,"Currently",r.rp.currently); add(lines,"Roleplay status (cached)",r.rp.status)
+    else lines[#lines+1]="RP profile unavailable; game identity still works." end
     add(lines,"Last ready response",r.ready and r.ready.status or "Not checked")
     if r.actor then add(lines,"Optional encounter",r.actor.hp.."/"..r.actor.maxHP.." | "..r.actor.status) end
     lines[#lines+1]="\nCached roleplay information may be out of date. Shared sheets require explicit consent."
@@ -188,7 +201,12 @@ end
 local function notePrefix(r) return "[Character card: "..ST.clean(r.gameName and ST.readyNameKey(r.gameName) or r.id,140).."] " end
 function ST.cardNotes(c,r)
     local list={}; local prefix=notePrefix(r)
-    for _,n in ipairs(c.recap) do if n.visibility=="Private" and n.text:sub(1,#prefix)==prefix then list[#list+1]=n.text:sub(#prefix+1) end end
+    local legacy=ST.edition=="Forever" and r.gameName and ST.readyNameKey(r.gameName)
+    legacy=legacy and ("[Character card: "..legacy:gsub(" ","-").."] ")
+    for _,n in ipairs(c.recap) do if n.visibility=="Private" then
+        if n.text:sub(1,#prefix)==prefix then list[#list+1]=n.text:sub(#prefix+1)
+        elseif legacy and n.text:sub(1,#legacy)==legacy then list[#list+1]=n.text:sub(#legacy+1) end
+    end end
     return ST.clean(table.concat(list,"\n\n"),12000)
 end
 function ST.cardNote(c,r,text)
